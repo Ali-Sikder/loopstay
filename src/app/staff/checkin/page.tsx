@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getStaffSession, canCheckIn } from "@/lib/staff-session";
@@ -16,13 +15,9 @@ export default async function CheckinPage() {
   const rooms = (hotel?.rooms ?? []).map((r) => r.number).sort();
   return (
     <main className="mx-auto max-w-lg px-6 py-12">
-      <div className="mb-6 flex items-center justify-between">
-        <div><h1 className="text-xl font-semibold">Check-in a guest</h1>
-          <p className="text-sm text-slate-500">{hotel?.name} · signed in as {session.name}</p></div>
-        <div className="flex gap-4 text-sm font-medium text-brand">
-          <Link href="/staff/stays" className="hover:underline">Stays</Link>
-          <Link href="/staff/requests" className="hover:underline">Requests</Link>
-        </div>
+      <div className="mb-6">
+        <h1 className="text-xl font-semibold">Check-in a guest</h1>
+        <p className="text-sm text-slate-500">{hotel?.name} · signed in as {session.name}</p>
       </div>
       <CheckinForm hotelSlug={hotel?.slug ?? ""} rooms={rooms} />
     </main>

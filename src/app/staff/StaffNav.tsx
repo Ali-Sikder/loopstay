@@ -1,0 +1,22 @@
+import Link from "next/link";
+import { canViewStays, canViewRequests, canCheckIn } from "@/lib/staff-session";
+import StaffLogout from "./StaffLogout";
+
+export default function StaffNav({ name, role }: { name: string; role: string }) {
+  return (
+    <header className="border-b border-slate-200 bg-white">
+      <div className="mx-auto flex max-w-2xl items-center justify-between px-6 py-4">
+        <nav className="flex items-center gap-4 text-sm font-medium text-brand">
+          <Link href="/staff/dashboard" className="hover:underline">Dashboard</Link>
+          {canViewStays(role) ? <Link href="/staff/stays" className="hover:underline">Stays</Link> : null}
+          {canViewRequests(role) ? <Link href="/staff/requests" className="hover:underline">Requests</Link> : null}
+          {canCheckIn(role) ? <Link href="/staff/checkin" className="hover:underline">+ Check-in</Link> : null}
+        </nav>
+        <div className="flex items-center gap-3 text-sm text-slate-500">
+          <span>{name}</span>
+          <StaffLogout />
+        </div>
+      </div>
+    </header>
+  );
+}

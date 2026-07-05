@@ -14,7 +14,6 @@ import {
   PRIORITY_BADGE,
   formatDateTime,
 } from "@/lib/requests";
-import StaffLogout from "../stays/StaffLogout";
 
 type Row = {
   id: string;
@@ -98,18 +97,12 @@ export default async function StaffRequestsPage() {
 
   return (
     <main className="mx-auto max-w-2xl px-6 py-10">
-      <div className="mb-8 flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold">Requests</h1>
-          <p className="text-sm text-slate-500">
-            {session.name}
-            {allowedTypes ? ` · ${allowedTypes.map((t) => TYPE_LABEL[t]).join(", ")}` : " · all departments"}
-          </p>
-        </div>
-        <div className="flex items-center gap-4">
-          <Link href="/staff/stays" className="text-sm font-medium text-brand hover:underline">Stays</Link>
-          <StaffLogout />
-        </div>
+      <div className="mb-8">
+        <h1 className="text-2xl font-semibold">Requests</h1>
+        <p className="text-sm text-slate-500">
+          {session.name}
+          {allowedTypes ? ` · ${allowedTypes.map((t) => TYPE_LABEL[t]).join(", ")}` : " · all departments"}
+        </p>
       </div>
 
       <section className="mb-8">

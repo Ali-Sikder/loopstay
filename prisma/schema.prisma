@@ -2,6 +2,7 @@
 // Stage 1: secure access + stay system
 // Stage 2: stay management, manual checkout reset, StayActivity timeline
 // Stage 3: guest requests + message reception
+// Stage 4: staff operations dashboard (read-only over existing models, no schema change)
 
 generator client {
   provider = "prisma-client-js"

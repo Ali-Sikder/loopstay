@@ -3,7 +3,7 @@ import { getStaffSession } from "@/lib/staff-session";
 import StaffLoginForm from "./StaffLoginForm";
 export default async function StaffLoginPage() {
   const session = await getStaffSession();
-  if (session) redirect("/staff/requests");
+  if (session) redirect("/staff/dashboard");
   return (
     <main className="flex min-h-screen items-center justify-center px-6 py-12">
       <div className="w-full max-w-sm">

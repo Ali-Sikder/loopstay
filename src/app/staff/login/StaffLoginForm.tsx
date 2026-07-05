@@ -14,7 +14,7 @@ export default function StaffLoginForm() {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password }),
       });
-      if (res.ok) { router.push("/staff/requests"); router.refresh(); return; }
+      if (res.ok) { router.push("/staff/dashboard"); router.refresh(); return; }
       const data = await res.json().catch(() => ({}));
       setError(data.error || "Sign in failed.");
     } catch { setError("Something went wrong. Please try again."); }

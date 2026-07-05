@@ -1,4 +1,4 @@
-# Loomstay — Stages 1–3
+# Loomstay — Stages 1–4
 
 Branded digital concierge and hotel operations portal.
 
@@ -7,7 +7,8 @@ Branded digital concierge and hotel operations portal.
   personalised portal, returning-guest welcome).
 - **Stage 2** — stay management, manual checkout reset, `StayActivity`
   timeline, previous-guest report.
-- **Stage 3** — guest requests + message reception (this release).
+- **Stage 3** — guest requests + message reception.
+- **Stage 4** — staff operations dashboard (this release).
 
 ## Stage 3 — what's new
 
@@ -30,6 +31,27 @@ Branded digital concierge and hotel operations portal.
   request completed are all recorded on the stay's `StayActivity` timeline.
 - **Server-side gating** — every request action re-checks the staff session,
   role, and (for department roles) the request type, not just the UI.
+
+## Stage 4 — what's new
+
+- **`/staff/dashboard`** — new role-aware landing page, shown right after
+  staff sign in. Reception / Manager / Platform Admin see due-checkout count
+  + list, in-house count, open-requests count by priority (urgent called
+  out), oldest open request age, and how many open requests are awaiting a
+  staff reply. Housekeeping / Maintenance see the same requests breakdown,
+  scoped to their department — no stays section, matching their existing
+  access.
+- **"Awaiting staff reply"** is derived from each open request's latest
+  message (guest sent the last message) — no new schema field, just a read
+  of existing data.
+- **Shared staff nav** — every `/staff/*` page (dashboard, stays, requests,
+  check-in, and the stay/request detail pages) now shares one header with
+  navigation and sign-out, instead of each page hand-rolling its own. The
+  stay and request detail pages previously had no sign-out at all; they do
+  now.
+- **`/staff`** redirects to `/staff/dashboard`.
+- No schema changes — the dashboard is a read-only view over existing
+  `Stay`, `GuestRequest`, and `RequestMessage` data.
 
 ## Setup
 
@@ -65,6 +87,28 @@ npm run dev
 5. **Stay report** — open the stay from `/staff/stays`; its requests are listed
    and the timeline shows the request events.
 
+## Test the Stage 4 flow
+
+1. **Sign in** at `/staff/login` as `reception@seaside.test` / `reception123`
+   (or `manager@seaside.test` / `manager123`). You land on `/staff/dashboard`
+   with a Stays section (due checkouts, in-house count) and a Requests section
+   (open count, priority breakdown, oldest open age, awaiting-reply count).
+2. **Cross-check the counts** — the due-checkout list should match
+   `/staff/stays`; the open-request total and priority breakdown should match
+   `/staff/requests`.
+3. **Awaiting reply** — the seeded maintenance request's last message is a
+   staff internal note, so it should *not* count as awaiting reply; the
+   seeded housekeeping towel request's last message is from the guest, so it
+   *should*.
+4. **Department scoping** — sign in as `housekeeping@seaside.test` /
+   `housekeeping123`: the dashboard shows only housekeeping/amenities
+   requests, with no Stays section.
+5. **Shared nav** — from the dashboard, use the header to reach Stays,
+   Requests, and Check-in (role permitting), and sign out; open a stay or
+   request detail page and confirm the same header (and sign-out) is there
+   too.
+6. **`/staff`** — visiting it directly redirects to `/staff/dashboard`.
+
 ## Verify
 
 ```bash
@@ -72,7 +116,8 @@ npm run typecheck   # clean after prisma generate has run
 npm run build
 ```
 
-## Not in Stage 3 (by design)
+## Not in Stage 4 (by design)
 
-Dining/food ordering, feedback, and analytics come later. No payments, PMS,
-digital keys, native app, WhatsApp, or AI concierge.
+The dashboard is a live operational snapshot, not analytics — no historical
+trends, charts, or reporting. Also not yet in scope: dining/food ordering,
+feedback, payments, PMS, digital keys, native app, WhatsApp, or AI concierge.
