@@ -1,0 +1,91 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { prisma } from "@/lib/prisma";
+import { getGuestSession } from "@/lib/guest-session";
+import LogoutButton from "./LogoutButton";
+
+function formatCheckout(date: Date): string {
+  return new Intl.DateTimeFormat("en-GB", {
+    weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit",
+  }).format(date);
+}
+
+export default async function PortalPage({ params }: { params: { hotelSlug: string } }) {
+  const session = await getGuestSession();
+  if (!session || session.hotelSlug !== params.hotelSlug) redirect(`/g/${params.hotelSlug}`);
+
+  const hotel = await prisma.hotel.findUnique({
+    where: { slug: session.hotelSlug },
+    select: { name: true, brandColor: true, wifiInfo: true, parkingInfo: true, breakfastInfo: true, checkoutInfo: true, emergencyInfo: true },
+  });
+
+  const openRequests = await prisma.guestRequest.count({
+    where: { stayId: session.stayId, status: { in: ["NEW", "IN_PROGRESS"] } },
+  });
+
+  const isReturning = session.totalStays > 1;
+  const firstName = session.guestName.split(" ")[0];
+  const info = [
+    { label: "Wi-Fi", value: hotel?.wifiInfo },
+    { label: "Parking", value: hotel?.parkingInfo },
+    { label: "Breakfast", value: hotel?.breakfastInfo },
+    { label: "Checkout", value: hotel?.checkoutInfo },
+    { label: "Emergency", value: hotel?.emergencyInfo },
+  ].filter((i) => i.value);
+
+  return (
+    <main className="mx-auto min-h-screen max-w-md px-5 py-8"
+      style={{ ["--brand-color" as string]: hotel?.brandColor ?? "#0f766e" }}>
+      <header className="rounded-2xl bg-brand p-6 text-white shadow-sm">
+        <p className="text-sm/relaxed opacity-90">{isReturning ? `Welcome back, ${firstName}` : `Welcome, ${firstName}`}</p>
+        <h1 className="mt-1 text-xl font-semibold">{hotel?.name}</h1>
+        <div className="mt-4 flex items-center justify-between text-sm">
+          <div><p className="opacity-80">Room</p><p className="text-lg font-medium">{session.roomNumber}</p></div>
+          <div className="text-right"><p className="opacity-80">Checkout</p><p className="font-medium">{formatCheckout(session.checkOutAt)}</p></div>
+        </div>
+      </header>
+
+      <section className="mt-6 grid grid-cols-2 gap-3">
+        <Link href={`/g/${params.hotelSlug}/requests`}
+          className="rounded-xl border border-slate-200 bg-white p-4 transition hover:border-slate-300 hover:shadow-sm">
+          <p className="font-medium">Requests &amp; messages</p>
+          <p className="mt-1 text-sm text-slate-500">
+            {openRequests > 0 ? `${openRequests} open` : "Ask for anything"}
+          </p>
+        </Link>
+        <Link href={`/g/${params.hotelSlug}/requests?new=1`}
+          className="rounded-xl bg-brand/10 p-4 transition hover:bg-brand/20">
+          <p className="font-medium text-brand">New request</p>
+          <p className="mt-1 text-sm text-brand/80">Housekeeping, maintenance…</p>
+        </Link>
+      </section>
+
+      <section className="mt-6">
+        <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-500">Hotel information</h2>
+        {info.length > 0 ? (
+          <ul className="space-y-3">
+            {info.map((item) => (
+              <li key={item.label} className="rounded-xl border border-slate-200 bg-white p-4">
+                <p className="text-xs font-medium uppercase tracking-wide text-slate-400">{item.label}</p>
+                <p className="mt-1 text-sm text-slate-700">{item.value}</p>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-sm text-slate-500">Hotel information will appear here once your hotel adds it.</p>
+        )}
+      </section>
+
+      <section className="mt-6">
+        <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-500">Coming soon</h2>
+        <div className="grid grid-cols-2 gap-3 text-sm">
+          {["In-room dining", "Feedback"].map((label) => (
+            <div key={label} className="rounded-xl border border-dashed border-slate-300 bg-white/60 p-4 text-slate-400">{label}</div>
+          ))}
+        </div>
+      </section>
+
+      <div className="mt-8"><LogoutButton hotelSlug={params.hotelSlug} /></div>
+    </main>
+  );
+}

@@ -1,0 +1,30 @@
+import { notFound, redirect } from "next/navigation";
+import { prisma } from "@/lib/prisma";
+import { getGuestSession } from "@/lib/guest-session";
+import GuestLoginForm from "./GuestLoginForm";
+export default async function GuestLoginPage({ params }: { params: { hotelSlug: string } }) {
+  const hotel = await prisma.hotel.findUnique({
+    where: { slug: params.hotelSlug },
+    select: { name: true, slug: true, brandColor: true, logoUrl: true },
+  });
+  if (!hotel) notFound();
+  const session = await getGuestSession();
+  if (session && session.hotelSlug === hotel.slug) redirect(`/g/${hotel.slug}/portal`);
+  return (
+    <main className="flex min-h-screen flex-col items-center justify-center px-6 py-12"
+      style={{ ["--brand-color" as string]: hotel.brandColor }}>
+      <div className="w-full max-w-sm">
+        <div className="mb-8 text-center">
+          {hotel.logoUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={hotel.logoUrl} alt={hotel.name} className="mx-auto mb-4 h-14 w-auto" />
+          ) : null}
+          <h1 className="text-2xl font-semibold">{hotel.name}</h1>
+          <p className="mt-1 text-sm text-slate-500">Enter your room number and access code to open your stay.</p>
+        </div>
+        <GuestLoginForm hotelSlug={hotel.slug} />
+        <p className="mt-6 text-center text-xs text-slate-400">Trouble signing in? Please contact reception.</p>
+      </div>
+    </main>
+  );
+}

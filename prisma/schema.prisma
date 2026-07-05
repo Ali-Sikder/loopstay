@@ -1,0 +1,158 @@
+// Loomstay schema
+// Stage 1: secure access + stay system
+// Stage 2: stay management, manual checkout reset, StayActivity timeline
+// Stage 3: guest requests + message reception
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ── Stage 3 enums ──────────────────────────────────────────────
+model Hotel {
+  id            String   @id @default(cuid())
+  slug          String   @unique
+  name          String
+  brandColor    String   @default("#0f766e")
+  logoUrl       String?
+  coverImageUrl String?
+  wifiInfo      String?
+  parkingInfo   String?
+  breakfastInfo String?
+  checkoutInfo  String?
+  emergencyInfo String?
+  createdAt     DateTime @default(now())
+
+  rooms         Room[]
+  guestProfiles GuestProfile[]
+  stays         Stay[]
+  staff         StaffUser[]
+  requests      GuestRequest[]
+}
+
+model Room {
+  id      String  @id @default(cuid())
+  hotelId String
+  number  String
+  type    String?
+  status  String  @default("VACANT")
+
+  hotel Hotel  @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+  stays Stay[]
+
+  @@unique([hotelId, number])
+}
+
+model GuestProfile {
+  id         String   @id @default(cuid())
+  hotelId    String
+  name       String
+  email      String?
+  phone      String?
+  totalStays Int      @default(0)
+  createdAt  DateTime @default(now())
+
+  hotel    Hotel          @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+  stays    Stay[]
+  requests GuestRequest[]
+
+  @@unique([hotelId, email])
+  @@unique([hotelId, phone])
+}
+
+model Stay {
+  id             String    @id @default(cuid())
+  hotelId        String
+  guestProfileId String
+  roomId         String
+  checkInAt      DateTime  @default(now())
+  checkOutAt     DateTime
+  checkedOutAt   DateTime?
+  status         String    @default("ACTIVE")
+  accessCodeHash String
+  createdAt      DateTime  @default(now())
+
+  hotel        Hotel          @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+  guestProfile GuestProfile   @relation(fields: [guestProfileId], references: [id], onDelete: Cascade)
+  room         Room           @relation(fields: [roomId], references: [id])
+  sessions     GuestSession[]
+  activities   StayActivity[]
+  requests     GuestRequest[]
+
+  @@index([hotelId, status])
+}
+
+model GuestSession {
+  id        String    @id @default(cuid())
+  stayId    String
+  token     String    @unique
+  createdAt DateTime  @default(now())
+  expiresAt DateTime
+  revokedAt DateTime?
+
+  stay Stay @relation(fields: [stayId], references: [id], onDelete: Cascade)
+}
+
+model StayActivity {
+  id        String   @id @default(cuid())
+  stayId    String
+  type      String
+  message   String
+  actor     String?
+  createdAt DateTime @default(now())
+
+  stay Stay @relation(fields: [stayId], references: [id], onDelete: Cascade)
+
+  @@index([stayId, createdAt])
+}
+
+model StaffUser {
+  id           String   @id @default(cuid())
+  hotelId      String
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         String
+  createdAt    DateTime @default(now())
+
+  hotel Hotel @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+}
+
+// ── Stage 3 models ─────────────────────────────────────────────
+model GuestRequest {
+  id             String   @id @default(cuid())
+  hotelId        String
+  stayId         String
+  guestProfileId String
+  type           String
+  priority       String   @default("NORMAL")
+  status         String   @default("NEW")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  hotel        Hotel            @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+  stay         Stay             @relation(fields: [stayId], references: [id], onDelete: Cascade)
+  guestProfile GuestProfile     @relation(fields: [guestProfileId], references: [id], onDelete: Cascade)
+  messages     RequestMessage[]
+
+  @@index([hotelId, status])
+  @@index([stayId])
+}
+
+model RequestMessage {
+  id         String   @id @default(cuid())
+  requestId  String
+  author     String
+  authorName String
+  body       String
+  internal   Boolean  @default(false) // staff-only note when true
+  createdAt  DateTime @default(now())
+
+  request GuestRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+
+  @@index([requestId, createdAt])
+}
