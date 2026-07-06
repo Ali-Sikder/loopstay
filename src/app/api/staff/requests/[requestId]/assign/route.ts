@@ -1,0 +1,50 @@
+import { NextResponse } from "next/server";
+import { prisma } from "@/lib/prisma";
+import { getStaffSession } from "@/lib/staff-session";
+import { canAssign, DEPARTMENTS, DEPARTMENT_LABEL } from "@/lib/tasks";
+
+export async function POST(req: Request, { params }: { params: { requestId: string } }) {
+  const session = await getStaffSession();
+  if (!session) return NextResponse.json({ error: "Not signed in." }, { status: 401 });
+  if (!canAssign(session.role)) return NextResponse.json({ error: "Not permitted." }, { status: 403 });
+
+  let body: { assignedToStaffId?: string | null; assignedDepartment?: string | null; dueAt?: string | null };
+  try { body = await req.json(); } catch { return NextResponse.json({ error: "Invalid request." }, { status: 400 }); }
+
+  const request = await prisma.guestRequest.findFirst({ where: { id: params.requestId, hotelId: session.hotelId } });
+  if (!request) return NextResponse.json({ error: "Request not found." }, { status: 404 });
+
+  const assignedToStaffId = body.assignedToStaffId?.trim() || null;
+  const assignedDepartment = body.assignedDepartment?.trim() || null;
+  const dueAt = body.dueAt?.trim() ? new Date(body.dueAt) : null;
+
+  if (assignedDepartment && !DEPARTMENTS.includes(assignedDepartment)) {
+    return NextResponse.json({ error: "Invalid department." }, { status: 400 });
+  }
+  if (body.dueAt?.trim() && Number.isNaN(dueAt?.getTime())) {
+    return NextResponse.json({ error: "Invalid due date." }, { status: 400 });
+  }
+
+  let assignee = null;
+  if (assignedToStaffId) {
+    assignee = await prisma.staffUser.findFirst({ where: { id: assignedToStaffId, hotelId: session.hotelId } });
+    if (!assignee) return NextResponse.json({ error: "Assignee not found." }, { status: 400 });
+  }
+
+  await prisma.$transaction(async (tx) => {
+    await tx.guestRequest.update({
+      where: { id: request.id },
+      data: { assignedToStaffId, assignedDepartment, dueAt, updatedAt: new Date() },
+    });
+    const summary = assignee
+      ? `Request assigned to ${assignee.name}`
+      : assignedDepartment
+      ? `Request assigned to ${DEPARTMENT_LABEL[assignedDepartment]}`
+      : "Request assignment cleared";
+    await tx.stayActivity.create({
+      data: { stayId: request.stayId, type: "REQUEST_ASSIGNED", message: summary, actor: session.name },
+    });
+  });
+
+  return NextResponse.json({ ok: true });
+}

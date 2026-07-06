@@ -14,6 +14,7 @@ import {
   PRIORITY_BADGE,
   formatDateTime,
 } from "@/lib/requests";
+import { isRequestOpen, isOverdue, isDueSoon } from "@/lib/tasks";
 
 type Row = {
   id: string;
@@ -23,6 +24,9 @@ type Row = {
   guestName: string;
   roomNumber: string;
   updatedAt: Date;
+  assignedToName: string | null;
+  overdue: boolean;
+  dueSoon: boolean;
 };
 
 function RequestList({ rows, empty }: { rows: Row[]; empty: string }) {
@@ -43,9 +47,15 @@ function RequestList({ rows, empty }: { rows: Row[]; empty: string }) {
                   {PRIORITY_LABEL[r.priority]}
                 </span>
                 <span className="font-medium">{TYPE_LABEL[r.type]}</span>
+                {r.overdue ? (
+                  <span className="rounded-full border border-red-200 bg-red-50 px-2 py-0.5 text-xs font-medium text-red-700">Overdue</span>
+                ) : r.dueSoon ? (
+                  <span className="rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-700">Due soon</span>
+                ) : null}
               </div>
               <p className="mt-1 text-sm text-slate-500">
                 Room {r.roomNumber} · {r.guestName} · {formatDateTime(r.updatedAt)}
+                {r.assignedToName ? ` · Assigned: ${r.assignedToName}` : ""}
               </p>
             </div>
             <span className={`rounded-full border px-2.5 py-1 text-xs font-medium ${STATUS_BADGE[r.status]}`}>
@@ -78,19 +88,25 @@ export default async function StaffRequestsPage() {
       hotelId: session.hotelId,
       ...(allowedTypes ? { type: { in: allowedTypes } } : {}),
     },
-    include: { guestProfile: true, stay: { include: { room: true } } },
+    include: { guestProfile: true, stay: { include: { room: true } }, assignedToStaff: { select: { name: true } } },
     orderBy: { updatedAt: "desc" },
   });
 
-  const rows: Row[] = requests.map((r) => ({
-    id: r.id,
-    type: r.type,
-    priority: r.priority,
-    status: r.status,
-    guestName: r.guestProfile.name,
-    roomNumber: r.stay.room.number,
-    updatedAt: r.updatedAt,
-  }));
+  const rows: Row[] = requests.map((r) => {
+    const open = isRequestOpen(r.status);
+    return {
+      id: r.id,
+      type: r.type,
+      priority: r.priority,
+      status: r.status,
+      guestName: r.guestProfile.name,
+      roomNumber: r.stay.room.number,
+      updatedAt: r.updatedAt,
+      assignedToName: r.assignedToStaff?.name ?? null,
+      overdue: isOverdue(r.dueAt, open),
+      dueSoon: isDueSoon(r.dueAt, open),
+    };
+  });
 
   const open = rows.filter((r) => r.status === "NEW" || r.status === "IN_PROGRESS");
   const resolved = rows.filter((r) => r.status === "COMPLETED" || r.status === "CLOSED");

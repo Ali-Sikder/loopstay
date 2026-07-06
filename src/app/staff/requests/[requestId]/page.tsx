@@ -14,7 +14,16 @@ import {
   PRIORITY_BADGE,
   formatDateTime,
 } from "@/lib/requests";
+import {
+  canAssign,
+  isRequestOpen,
+  isOverdue,
+  isDueSoon,
+  toDatetimeLocalValue,
+  DEPARTMENT_LABEL,
+} from "@/lib/tasks";
 import StaffRequestPanel from "./StaffRequestPanel";
+import AssignmentPanel from "@/app/staff/AssignmentPanel";
 
 export default async function StaffRequestDetail({
   params,
@@ -39,6 +48,7 @@ export default async function StaffRequestDetail({
       guestProfile: true,
       stay: { include: { room: true } },
       messages: { orderBy: { createdAt: "asc" } },
+      assignedToStaff: { select: { id: true, name: true } },
     },
   });
   if (!request) notFound();
@@ -52,11 +62,25 @@ export default async function StaffRequestDetail({
     );
   }
 
+  const open = isRequestOpen(request.status);
+  const overdue = isOverdue(request.dueAt, open);
+  const dueSoon = isDueSoon(request.dueAt, open);
+  const staffCanAssign = canAssign(session.role);
+  const staffOptions = staffCanAssign
+    ? (await prisma.staffUser.findMany({
+        where: { hotelId: session.hotelId, role: { not: "CONTENT_ADMIN" } },
+        select: { id: true, name: true, role: true },
+        orderBy: { name: "asc" },
+      }))
+    : [];
+
   const reportItems = [
     { label: "Guest", value: request.guestProfile.name },
     { label: "Room", value: request.stay.room.number },
     { label: "Type", value: TYPE_LABEL[request.type] },
     { label: "Created", value: formatDateTime(request.createdAt) },
+    { label: "Assigned to", value: request.assignedToStaff?.name ?? (request.assignedDepartment ? DEPARTMENT_LABEL[request.assignedDepartment] : "Unassigned") },
+    { label: "Due", value: request.dueAt ? formatDateTime(request.dueAt) : "No due date" },
   ];
 
   return (
@@ -77,9 +101,16 @@ export default async function StaffRequestDetail({
             </Link>
           </div>
         </div>
-        <span className={`rounded-full border px-2.5 py-1 text-xs font-medium ${STATUS_BADGE[request.status]}`}>
-          {STATUS_LABEL[request.status]}
-        </span>
+        <div className="flex flex-col items-end gap-1">
+          <span className={`rounded-full border px-2.5 py-1 text-xs font-medium ${STATUS_BADGE[request.status]}`}>
+            {STATUS_LABEL[request.status]}
+          </span>
+          {overdue ? (
+            <span className="rounded-full border border-red-200 bg-red-50 px-2 py-0.5 text-xs font-medium text-red-700">Overdue</span>
+          ) : dueSoon ? (
+            <span className="rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-700">Due soon</span>
+          ) : null}
+        </div>
       </div>
 
       <dl className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-slate-200 bg-slate-200 sm:grid-cols-4">
@@ -129,6 +160,16 @@ export default async function StaffRequestDetail({
         status={request.status}
         priority={request.priority}
       />
+
+      {staffCanAssign ? (
+        <AssignmentPanel
+          assignUrl={`/api/staff/requests/${request.id}/assign`}
+          staffOptions={staffOptions}
+          assignedToStaffId={request.assignedToStaffId}
+          assignedDepartment={request.assignedDepartment}
+          dueAtValue={request.dueAt ? toDatetimeLocalValue(request.dueAt) : ""}
+        />
+      ) : null}
     </main>
   );
 }

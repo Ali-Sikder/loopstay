@@ -13,6 +13,7 @@ const ACTIVITY_LABEL: Record<string, string> = {
   REQUEST_STATUS: "Request status changed", REQUEST_COMPLETED: "Request completed", NOTE: "Note",
   FEEDBACK_SUBMITTED: "Feedback submitted", FEEDBACK_REPLY: "Staff replied to feedback",
   FEEDBACK_STATUS: "Feedback status changed",
+  REQUEST_ASSIGNED: "Request assignment updated", FEEDBACK_ASSIGNED: "Feedback assignment updated",
 };
 
 export default async function StayDetailPage({ params }: { params: { stayId: string } }) {

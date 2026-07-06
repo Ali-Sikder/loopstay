@@ -9,7 +9,16 @@ import {
   ratingStars,
 } from "@/lib/feedback";
 import { formatDateTime } from "@/lib/requests";
+import {
+  canAssign,
+  isFeedbackOpen,
+  isOverdue,
+  isDueSoon,
+  toDatetimeLocalValue,
+  DEPARTMENT_LABEL,
+} from "@/lib/tasks";
 import StaffFeedbackPanel from "./StaffFeedbackPanel";
+import AssignmentPanel from "@/app/staff/AssignmentPanel";
 
 export default async function StaffFeedbackDetail({
   params,
@@ -34,15 +43,30 @@ export default async function StaffFeedbackDetail({
       guestProfile: true,
       stay: { include: { room: true } },
       messages: { orderBy: { createdAt: "asc" } },
+      assignedToStaff: { select: { id: true, name: true } },
     },
   });
   if (!feedback) notFound();
+
+  const open = isFeedbackOpen(feedback.status);
+  const overdue = isOverdue(feedback.dueAt, open);
+  const dueSoon = isDueSoon(feedback.dueAt, open);
+  const staffCanAssign = canAssign(session.role);
+  const staffOptions = staffCanAssign
+    ? (await prisma.staffUser.findMany({
+        where: { hotelId: session.hotelId, role: { not: "CONTENT_ADMIN" } },
+        select: { id: true, name: true, role: true },
+        orderBy: { name: "asc" },
+      }))
+    : [];
 
   const reportItems = [
     { label: "Guest", value: feedback.guestProfile.name },
     { label: "Room", value: feedback.stay.room.number },
     { label: "Category", value: CATEGORY_LABEL[feedback.category] },
     { label: "Created", value: formatDateTime(feedback.createdAt) },
+    { label: "Assigned to", value: feedback.assignedToStaff?.name ?? (feedback.assignedDepartment ? DEPARTMENT_LABEL[feedback.assignedDepartment] : "Unassigned") },
+    { label: "Due", value: feedback.dueAt ? formatDateTime(feedback.dueAt) : "No due date" },
   ];
 
   return (
@@ -60,9 +84,16 @@ export default async function StaffFeedbackDetail({
             </Link>
           </div>
         </div>
-        <span className={`rounded-full border px-2.5 py-1 text-xs font-medium ${FEEDBACK_STATUS_BADGE[feedback.status]}`}>
-          {FEEDBACK_STATUS_LABEL[feedback.status]}
-        </span>
+        <div className="flex flex-col items-end gap-1">
+          <span className={`rounded-full border px-2.5 py-1 text-xs font-medium ${FEEDBACK_STATUS_BADGE[feedback.status]}`}>
+            {FEEDBACK_STATUS_LABEL[feedback.status]}
+          </span>
+          {overdue ? (
+            <span className="rounded-full border border-red-200 bg-red-50 px-2 py-0.5 text-xs font-medium text-red-700">Overdue</span>
+          ) : dueSoon ? (
+            <span className="rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-700">Due soon</span>
+          ) : null}
+        </div>
       </div>
 
       <dl className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-slate-200 bg-slate-200 sm:grid-cols-4">
@@ -108,6 +139,16 @@ export default async function StaffFeedbackDetail({
       </section>
 
       <StaffFeedbackPanel feedbackId={feedback.id} status={feedback.status} />
+
+      {staffCanAssign ? (
+        <AssignmentPanel
+          assignUrl={`/api/staff/feedback/${feedback.id}/assign`}
+          staffOptions={staffOptions}
+          assignedToStaffId={feedback.assignedToStaffId}
+          assignedDepartment={feedback.assignedDepartment}
+          dueAtValue={feedback.dueAt ? toDatetimeLocalValue(feedback.dueAt) : ""}
+        />
+      ) : null}
     </main>
   );
 }

@@ -5,6 +5,8 @@
 // Stage 4: staff operations dashboard (read-only over existing models, no schema change)
 // Stage 5: hotel content admin (no schema change, uses existing Hotel fields)
 // Stage 6: guest feedback + service recovery
+// Stage 7: guest service directory / digital hotel guide
+// Stage 8: staff task assignment + service workflow
 
 generator client {
   provider = "prisma-client-js"
@@ -36,6 +38,7 @@ model Hotel {
   staff         StaffUser[]
   requests      GuestRequest[]
   feedback      GuestFeedback[]
+  guideItems    GuideItem[]
 }
 
 model Room {
@@ -126,27 +129,35 @@ model StaffUser {
   createdAt    DateTime @default(now())
 
   hotel Hotel @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+
+  assignedRequests GuestRequest[]
+  assignedFeedback GuestFeedback[]
 }
 
 // ── Stage 3 models ─────────────────────────────────────────────
 model GuestRequest {
-  id             String   @id @default(cuid())
-  hotelId        String
-  stayId         String
-  guestProfileId String
-  type           String
-  priority       String   @default("NORMAL")
-  status         String   @default("NEW")
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  id                 String    @id @default(cuid())
+  hotelId            String
+  stayId             String
+  guestProfileId     String
+  type               String
+  priority           String    @default("NORMAL")
+  status             String    @default("NEW")
+  assignedToStaffId  String?
+  assignedDepartment String?
+  dueAt              DateTime?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
 
-  hotel        Hotel            @relation(fields: [hotelId], references: [id], onDelete: Cascade)
-  stay         Stay             @relation(fields: [stayId], references: [id], onDelete: Cascade)
-  guestProfile GuestProfile     @relation(fields: [guestProfileId], references: [id], onDelete: Cascade)
-  messages     RequestMessage[]
+  hotel           Hotel            @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+  stay            Stay             @relation(fields: [stayId], references: [id], onDelete: Cascade)
+  guestProfile    GuestProfile     @relation(fields: [guestProfileId], references: [id], onDelete: Cascade)
+  assignedToStaff StaffUser?       @relation(fields: [assignedToStaffId], references: [id])
+  messages        RequestMessage[]
 
   @@index([hotelId, status])
   @@index([stayId])
+  @@index([assignedToStaffId])
 }
 
 model RequestMessage {
@@ -165,23 +176,28 @@ model RequestMessage {
 
 // ── Stage 6 models ─────────────────────────────────────────────
 model GuestFeedback {
-  id             String   @id @default(cuid())
-  hotelId        String
-  stayId         String
-  guestProfileId String
-  rating         Int
-  category       String   @default("GENERAL")
-  status         String   @default("NEW")
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  id                 String    @id @default(cuid())
+  hotelId            String
+  stayId             String
+  guestProfileId     String
+  rating             Int
+  category           String    @default("GENERAL")
+  status             String    @default("NEW")
+  assignedToStaffId  String?
+  assignedDepartment String?
+  dueAt              DateTime?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
 
-  hotel        Hotel             @relation(fields: [hotelId], references: [id], onDelete: Cascade)
-  stay         Stay              @relation(fields: [stayId], references: [id], onDelete: Cascade)
-  guestProfile GuestProfile      @relation(fields: [guestProfileId], references: [id], onDelete: Cascade)
-  messages     FeedbackMessage[]
+  hotel           Hotel             @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+  stay            Stay              @relation(fields: [stayId], references: [id], onDelete: Cascade)
+  guestProfile    GuestProfile      @relation(fields: [guestProfileId], references: [id], onDelete: Cascade)
+  assignedToStaff StaffUser?        @relation(fields: [assignedToStaffId], references: [id])
+  messages        FeedbackMessage[]
 
   @@index([hotelId, status])
   @@index([stayId])
+  @@index([assignedToStaffId])
 }
 
 model FeedbackMessage {
@@ -196,4 +212,22 @@ model FeedbackMessage {
   feedback GuestFeedback @relation(fields: [feedbackId], references: [id], onDelete: Cascade)
 
   @@index([feedbackId, createdAt])
+}
+
+// ── Stage 7 models ─────────────────────────────────────────────
+model GuideItem {
+  id        String   @id @default(cuid())
+  hotelId   String
+  category  String   @default("OTHER")
+  title     String
+  body      String
+  published Boolean  @default(false)
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  hotel Hotel @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+
+  @@index([hotelId, category])
+  @@index([hotelId, published])
 }

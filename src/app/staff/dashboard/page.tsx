@@ -1,8 +1,9 @@
 import { redirect } from "next/navigation";
 import { getStaffSession, canViewStays, canViewRequests, canViewFeedback, visibleRequestTypes } from "@/lib/staff-session";
-import { getDueCheckouts, getOpenRequestsSnapshot, getFeedbackNeedsAttentionCount, formatAge } from "@/lib/dashboard";
+import { getDueCheckouts, getOpenRequestsSnapshot, getFeedbackNeedsAttentionCount, getMyTaskSummary, getHotelOverdueCount, formatAge } from "@/lib/dashboard";
 import { formatDate } from "@/lib/stays";
 import { TYPE_LABEL, PRIORITY_LABEL, PRIORITY_BADGE } from "@/lib/requests";
+import { canAssign } from "@/lib/tasks";
 
 function Tile({ label, value, tone }: { label: string; value: string | number; tone?: string }) {
   return (
@@ -29,11 +30,15 @@ export default async function StaffDashboardPage() {
     );
   }
 
+  const showTasks = showRequests || showFeedback;
+  const showHotelOverdue = canAssign(session.role);
   const allowedTypes = visibleRequestTypes(session.role);
-  const [stays, requests, feedbackNeedsAttention] = await Promise.all([
+  const [stays, requests, feedbackNeedsAttention, myTasks, hotelOverdueCount] = await Promise.all([
     showStays ? getDueCheckouts(session.hotelId) : null,
     showRequests ? getOpenRequestsSnapshot(session.hotelId, allowedTypes) : null,
     showFeedback ? getFeedbackNeedsAttentionCount(session.hotelId) : null,
+    showTasks ? getMyTaskSummary(session.hotelId, session.id) : null,
+    showHotelOverdue ? getHotelOverdueCount(session.hotelId) : null,
   ]);
 
   return (
@@ -93,6 +98,24 @@ export default async function StaffDashboardPage() {
         <section className="mt-8">
           <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-rose-600">Feedback</h2>
           <Tile label="Needs attention" value={feedbackNeedsAttention} tone="text-rose-600" />
+        </section>
+      ) : null}
+
+      {myTasks ? (
+        <section className="mt-8">
+          <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-600">My tasks</h2>
+          <div className="grid grid-cols-3 gap-3">
+            <Tile label="Assigned to me" value={myTasks.assignedCount} />
+            <Tile label="Overdue" value={myTasks.overdueCount} tone="text-red-600" />
+            <Tile label="Due soon" value={myTasks.dueSoonCount} tone="text-amber-600" />
+          </div>
+        </section>
+      ) : null}
+
+      {hotelOverdueCount !== null ? (
+        <section className="mt-8">
+          <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-red-600">Hotel-wide overdue tasks</h2>
+          <Tile label="Overdue across all staff" value={hotelOverdueCount} tone="text-red-600" />
         </section>
       ) : null}
     </main>

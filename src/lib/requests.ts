@@ -7,6 +7,7 @@ export const REQUEST_TYPES: RequestType[] = [
 ];
 export const REQUEST_PRIORITIES: RequestPriority[] = ["LOW", "NORMAL", "URGENT"];
 export const REQUEST_STATUSES: RequestStatus[] = ["NEW", "IN_PROGRESS", "COMPLETED", "CLOSED"];
+export const REQUEST_OPEN_STATUSES: RequestStatus[] = ["NEW", "IN_PROGRESS"];
 
 export const TYPE_LABEL: Record<RequestType, string> = {
   HOUSEKEEPING: "Housekeeping",

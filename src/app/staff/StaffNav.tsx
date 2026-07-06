@@ -3,6 +3,7 @@ import { canViewStays, canViewRequests, canCheckIn, canViewContent, canViewFeedb
 import StaffLogout from "./StaffLogout";
 
 export default function StaffNav({ name, role }: { name: string; role: string }) {
+  const showTasks = canViewRequests(role) || canViewFeedback(role);
   return (
     <header className="border-b border-slate-200 bg-white">
       <div className="mx-auto flex max-w-2xl items-center justify-between px-6 py-4">
@@ -11,7 +12,9 @@ export default function StaffNav({ name, role }: { name: string; role: string })
           {canViewStays(role) ? <Link href="/staff/stays" className="hover:underline">Stays</Link> : null}
           {canViewRequests(role) ? <Link href="/staff/requests" className="hover:underline">Requests</Link> : null}
           {canViewFeedback(role) ? <Link href="/staff/feedback" className="hover:underline">Feedback</Link> : null}
+          {showTasks ? <Link href="/staff/tasks" className="hover:underline">My tasks</Link> : null}
           {canViewContent(role) ? <Link href="/staff/content" className="hover:underline">Content</Link> : null}
+          {canViewContent(role) ? <Link href="/staff/guide" className="hover:underline">Guide</Link> : null}
           {canCheckIn(role) ? <Link href="/staff/checkin" className="hover:underline">+ Check-in</Link> : null}
         </nav>
         <div className="flex items-center gap-3 text-sm text-slate-500">

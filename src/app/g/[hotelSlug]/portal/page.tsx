@@ -91,9 +91,14 @@ export default async function PortalPage({ params }: { params: { hotelSlug: stri
         )}
       </section>
 
-      <section className="mt-6">
+      <section className="mt-6 grid grid-cols-2 gap-3">
+        <Link href={`/g/${params.hotelSlug}/guide`}
+          className="rounded-xl border border-slate-200 bg-white p-4 transition hover:border-slate-300 hover:shadow-sm">
+          <p className="font-medium">Hotel guide</p>
+          <p className="mt-1 text-sm text-slate-500">Facilities, policies &amp; more</p>
+        </Link>
         <Link href={`/g/${params.hotelSlug}/feedback`}
-          className="block rounded-xl border border-slate-200 bg-white p-4 transition hover:border-slate-300 hover:shadow-sm">
+          className="rounded-xl border border-slate-200 bg-white p-4 transition hover:border-slate-300 hover:shadow-sm">
           <p className="font-medium">Feedback</p>
           <p className="mt-1 text-sm text-slate-500">Tell us how your stay is going</p>
         </Link>

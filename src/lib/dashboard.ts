@@ -1,6 +1,8 @@
 import { prisma } from "./prisma";
 import { stayAccess } from "./stays";
 import { NEEDS_ATTENTION_STATUSES } from "./feedback";
+import { REQUEST_OPEN_STATUSES } from "./requests";
+import { DUE_SOON_HOURS } from "./tasks";
 
 type RequestType = string;
 
@@ -34,7 +36,7 @@ export async function getOpenRequestsSnapshot(hotelId: string, allowedTypes: Req
   const requests = await prisma.guestRequest.findMany({
     where: {
       hotelId,
-      status: { in: ["NEW", "IN_PROGRESS"] },
+      status: { in: REQUEST_OPEN_STATUSES },
       ...(allowedTypes ? { type: { in: allowedTypes } } : {}),
     },
     include: { messages: { orderBy: { createdAt: "desc" }, take: 1 } },
@@ -55,6 +57,35 @@ export async function getFeedbackNeedsAttentionCount(hotelId: string): Promise<n
   return prisma.guestFeedback.count({
     where: { hotelId, status: { in: NEEDS_ATTENTION_STATUSES } },
   });
+}
+
+export type TaskSummary = { assignedCount: number; overdueCount: number; dueSoonCount: number };
+
+export async function getMyTaskSummary(hotelId: string, staffId: string): Promise<TaskSummary> {
+  const now = new Date();
+  const dueSoonUntil = new Date(now.getTime() + DUE_SOON_HOURS * 60 * 60 * 1000);
+  const [assignedReq, assignedFb, overdueReq, overdueFb, dueSoonReq, dueSoonFb] = await Promise.all([
+    prisma.guestRequest.count({ where: { hotelId, assignedToStaffId: staffId, status: { in: REQUEST_OPEN_STATUSES } } }),
+    prisma.guestFeedback.count({ where: { hotelId, assignedToStaffId: staffId, status: { in: NEEDS_ATTENTION_STATUSES } } }),
+    prisma.guestRequest.count({ where: { hotelId, assignedToStaffId: staffId, status: { in: REQUEST_OPEN_STATUSES }, dueAt: { lt: now } } }),
+    prisma.guestFeedback.count({ where: { hotelId, assignedToStaffId: staffId, status: { in: NEEDS_ATTENTION_STATUSES }, dueAt: { lt: now } } }),
+    prisma.guestRequest.count({ where: { hotelId, assignedToStaffId: staffId, status: { in: REQUEST_OPEN_STATUSES }, dueAt: { gte: now, lte: dueSoonUntil } } }),
+    prisma.guestFeedback.count({ where: { hotelId, assignedToStaffId: staffId, status: { in: NEEDS_ATTENTION_STATUSES }, dueAt: { gte: now, lte: dueSoonUntil } } }),
+  ]);
+  return {
+    assignedCount: assignedReq + assignedFb,
+    overdueCount: overdueReq + overdueFb,
+    dueSoonCount: dueSoonReq + dueSoonFb,
+  };
+}
+
+export async function getHotelOverdueCount(hotelId: string): Promise<number> {
+  const now = new Date();
+  const [reqCount, fbCount] = await Promise.all([
+    prisma.guestRequest.count({ where: { hotelId, status: { in: REQUEST_OPEN_STATUSES }, dueAt: { lt: now } } }),
+    prisma.guestFeedback.count({ where: { hotelId, status: { in: NEEDS_ATTENTION_STATUSES }, dueAt: { lt: now } } }),
+  ]);
+  return reqCount + fbCount;
 }
 
 export function formatAge(date: Date, now: Date = new Date()): string {
