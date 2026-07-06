@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { canViewStays, canViewRequests, canCheckIn } from "@/lib/staff-session";
+import { canViewStays, canViewRequests, canCheckIn, canViewContent, canViewFeedback } from "@/lib/staff-session";
 import StaffLogout from "./StaffLogout";
 
 export default function StaffNav({ name, role }: { name: string; role: string }) {
@@ -10,6 +10,8 @@ export default function StaffNav({ name, role }: { name: string; role: string })
           <Link href="/staff/dashboard" className="hover:underline">Dashboard</Link>
           {canViewStays(role) ? <Link href="/staff/stays" className="hover:underline">Stays</Link> : null}
           {canViewRequests(role) ? <Link href="/staff/requests" className="hover:underline">Requests</Link> : null}
+          {canViewFeedback(role) ? <Link href="/staff/feedback" className="hover:underline">Feedback</Link> : null}
+          {canViewContent(role) ? <Link href="/staff/content" className="hover:underline">Content</Link> : null}
           {canCheckIn(role) ? <Link href="/staff/checkin" className="hover:underline">+ Check-in</Link> : null}
         </nav>
         <div className="flex items-center gap-3 text-sm text-slate-500">

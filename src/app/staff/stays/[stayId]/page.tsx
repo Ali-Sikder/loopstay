@@ -4,12 +4,15 @@ import { prisma } from "@/lib/prisma";
 import { getStaffSession, canViewStays } from "@/lib/staff-session";
 import { stayAccess, ACCESS_BADGE, ACCESS_LABEL, formatDate } from "@/lib/stays";
 import { TYPE_LABEL, STATUS_LABEL, STATUS_BADGE, PRIORITY_BADGE, PRIORITY_LABEL } from "@/lib/requests";
+import { CATEGORY_LABEL, FEEDBACK_STATUS_LABEL, FEEDBACK_STATUS_BADGE, ratingStars } from "@/lib/feedback";
 import CheckoutButton from "./CheckoutButton";
 
 const ACTIVITY_LABEL: Record<string, string> = {
   CHECK_IN: "Checked in", CHECKOUT_MANUAL: "Manual checkout", CHECKOUT_AUTO: "Automatic checkout",
   ACCESS_REVOKED: "Access revoked", REQUEST_CREATED: "Request created", REQUEST_REPLY: "Staff replied",
   REQUEST_STATUS: "Request status changed", REQUEST_COMPLETED: "Request completed", NOTE: "Note",
+  FEEDBACK_SUBMITTED: "Feedback submitted", FEEDBACK_REPLY: "Staff replied to feedback",
+  FEEDBACK_STATUS: "Feedback status changed",
 };
 
 export default async function StayDetailPage({ params }: { params: { stayId: string } }) {
@@ -25,6 +28,7 @@ export default async function StayDetailPage({ params }: { params: { stayId: str
       guestProfile: true, room: true,
       activities: { orderBy: { createdAt: "desc" } },
       requests: { orderBy: { createdAt: "desc" } },
+      feedback: { orderBy: { createdAt: "desc" } },
     },
   });
   if (!stay) notFound();
@@ -42,6 +46,7 @@ export default async function StayDetailPage({ params }: { params: { stayId: str
     { label: "Access status", value: ACCESS_LABEL[access] },
     { label: "Total stays", value: String(stay.guestProfile.totalStays) },
     { label: "Requests", value: String(stay.requests.length) },
+    { label: "Feedback", value: String(stay.feedback.length) },
   ];
 
   return (
@@ -83,6 +88,28 @@ export default async function StayDetailPage({ params }: { params: { stayId: str
                     <span className="text-xs text-slate-400">{formatDate(r.createdAt)}</span>
                   </div>
                   <span className={`rounded-full border px-2 py-0.5 text-xs font-medium ${STATUS_BADGE[r.status]}`}>{STATUS_LABEL[r.status]}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section className="mt-6">
+        <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-500">Feedback ({stay.feedback.length})</h2>
+        {stay.feedback.length === 0 ? (
+          <p className="text-sm text-slate-400">No feedback for this stay.</p>
+        ) : (
+          <ul className="space-y-2">
+            {stay.feedback.map((f) => (
+              <li key={f.id}>
+                <Link href={`/staff/feedback/${f.id}`} className="flex items-center justify-between rounded-xl border border-slate-200 bg-white p-3 transition hover:border-slate-300 hover:shadow-sm">
+                  <div className="flex items-center gap-2">
+                    <span className="text-amber-500">{ratingStars(f.rating)}</span>
+                    <span className="text-sm font-medium">{CATEGORY_LABEL[f.category]}</span>
+                    <span className="text-xs text-slate-400">{formatDate(f.createdAt)}</span>
+                  </div>
+                  <span className={`rounded-full border px-2 py-0.5 text-xs font-medium ${FEEDBACK_STATUS_BADGE[f.status]}`}>{FEEDBACK_STATUS_LABEL[f.status]}</span>
                 </Link>
               </li>
             ))}

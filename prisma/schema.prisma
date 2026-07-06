@@ -3,6 +3,8 @@
 // Stage 2: stay management, manual checkout reset, StayActivity timeline
 // Stage 3: guest requests + message reception
 // Stage 4: staff operations dashboard (read-only over existing models, no schema change)
+// Stage 5: hotel content admin (no schema change, uses existing Hotel fields)
+// Stage 6: guest feedback + service recovery
 
 generator client {
   provider = "prisma-client-js"
@@ -33,6 +35,7 @@ model Hotel {
   stays         Stay[]
   staff         StaffUser[]
   requests      GuestRequest[]
+  feedback      GuestFeedback[]
 }
 
 model Room {
@@ -57,9 +60,10 @@ model GuestProfile {
   totalStays Int      @default(0)
   createdAt  DateTime @default(now())
 
-  hotel    Hotel          @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+  hotel    Hotel           @relation(fields: [hotelId], references: [id], onDelete: Cascade)
   stays    Stay[]
   requests GuestRequest[]
+  feedback GuestFeedback[]
 
   @@unique([hotelId, email])
   @@unique([hotelId, phone])
@@ -77,12 +81,13 @@ model Stay {
   accessCodeHash String
   createdAt      DateTime  @default(now())
 
-  hotel        Hotel          @relation(fields: [hotelId], references: [id], onDelete: Cascade)
-  guestProfile GuestProfile   @relation(fields: [guestProfileId], references: [id], onDelete: Cascade)
-  room         Room           @relation(fields: [roomId], references: [id])
+  hotel        Hotel           @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+  guestProfile GuestProfile    @relation(fields: [guestProfileId], references: [id], onDelete: Cascade)
+  room         Room            @relation(fields: [roomId], references: [id])
   sessions     GuestSession[]
   activities   StayActivity[]
   requests     GuestRequest[]
+  feedback     GuestFeedback[]
 
   @@index([hotelId, status])
 }
@@ -156,4 +161,39 @@ model RequestMessage {
   request GuestRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
 
   @@index([requestId, createdAt])
+}
+
+// ── Stage 6 models ─────────────────────────────────────────────
+model GuestFeedback {
+  id             String   @id @default(cuid())
+  hotelId        String
+  stayId         String
+  guestProfileId String
+  rating         Int
+  category       String   @default("GENERAL")
+  status         String   @default("NEW")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  hotel        Hotel             @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+  stay         Stay              @relation(fields: [stayId], references: [id], onDelete: Cascade)
+  guestProfile GuestProfile      @relation(fields: [guestProfileId], references: [id], onDelete: Cascade)
+  messages     FeedbackMessage[]
+
+  @@index([hotelId, status])
+  @@index([stayId])
+}
+
+model FeedbackMessage {
+  id         String   @id @default(cuid())
+  feedbackId String
+  author     String
+  authorName String
+  body       String
+  internal   Boolean  @default(false) // staff-only note when true
+  createdAt  DateTime @default(now())
+
+  feedback GuestFeedback @relation(fields: [feedbackId], references: [id], onDelete: Cascade)
+
+  @@index([feedbackId, createdAt])
 }

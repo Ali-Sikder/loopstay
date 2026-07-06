@@ -40,6 +40,8 @@ async function main() {
   const managerPw = "manager123";
   const receptionPw = "reception123";
   const housekeepingPw = "housekeeping123";
+  const contentAdminPw = "content123";
+  const platformAdminPw = "platform123";
 
   await prisma.staffUser.create({
     data: { hotelId: hotel.id, name: "Morgan Ellis", email: "manager@seaside.test", role: "MANAGER", passwordHash: await hashPassword(managerPw) },
@@ -49,6 +51,12 @@ async function main() {
   });
   await prisma.staffUser.create({
     data: { hotelId: hotel.id, name: "Sam Cole", email: "housekeeping@seaside.test", role: "HOUSEKEEPING", passwordHash: await hashPassword(housekeepingPw) },
+  });
+  await prisma.staffUser.create({
+    data: { hotelId: hotel.id, name: "Riley Chen", email: "content@seaside.test", role: "CONTENT_ADMIN", passwordHash: await hashPassword(contentAdminPw) },
+  });
+  await prisma.staffUser.create({
+    data: { hotelId: hotel.id, name: "Taylor Brooks", email: "platform@seaside.test", role: "PLATFORM_ADMIN", passwordHash: await hashPassword(platformAdminPw) },
   });
 
   const room204 = await prisma.room.findFirstOrThrow({ where: { hotelId: hotel.id, number: "204" } });
@@ -104,6 +112,27 @@ async function main() {
     ],
   });
 
+  // Sample feedback 1: noise complaint, low rating, acknowledged with staff reply + internal note
+  await prisma.guestFeedback.create({
+    data: {
+      hotelId: hotel.id, stayId: activeStay.id, guestProfileId: activeGuest.id,
+      rating: 2, category: "NOISE", status: "ACKNOWLEDGED", createdAt: minsAgo(45), updatedAt: minsAgo(15),
+      messages: {
+        create: [
+          { author: "GUEST", authorName: "Jamie Fox", body: "There was loud music from the corridor past midnight.", createdAt: minsAgo(45) },
+          { author: "STAFF", authorName: "Alex Reed", body: "Sorry about that — we've spoken to the other guests and it should be quiet tonight.", createdAt: minsAgo(15) },
+          { author: "STAFF", authorName: "Alex Reed", body: "Logged as a noise complaint for room 204; offer a late checkout if it recurs.", internal: true, createdAt: minsAgo(14) },
+        ],
+      },
+    },
+  });
+  await prisma.stayActivity.createMany({
+    data: [
+      { stayId: activeStay.id, type: "FEEDBACK_SUBMITTED", message: "Noise feedback submitted (2/5)", actor: "Jamie Fox", createdAt: minsAgo(45) },
+      { stayId: activeStay.id, type: "FEEDBACK_REPLY", message: "Staff replied to feedback", actor: "Alex Reed", createdAt: minsAgo(15) },
+    ],
+  });
+
   // ── Checked-out stay (previous guest report) ────────────────────────────
   const pastGuest = await prisma.guestProfile.create({
     data: { hotelId: hotel.id, name: "Priya Nair", email: "priya@example.test", phone: "+61411111111", totalStays: 2 },
@@ -143,18 +172,41 @@ async function main() {
     ],
   });
 
+  // Sample feedback 2 on past stay: positive, resolved
+  await prisma.guestFeedback.create({
+    data: {
+      hotelId: hotel.id, stayId: pastStay.id, guestProfileId: pastGuest.id,
+      rating: 5, category: "STAFF", status: "RESOLVED", createdAt: daysFromNow(-2), updatedAt: daysFromNow(-2),
+      messages: {
+        create: [
+          { author: "GUEST", authorName: "Priya Nair", body: "Alex was fantastic throughout our stay — thank you!", createdAt: daysFromNow(-2) },
+          { author: "STAFF", authorName: "Morgan Ellis", body: "So glad to hear it — I'll pass this along to Alex. Thank you for staying with us!", createdAt: daysFromNow(-2) },
+        ],
+      },
+    },
+  });
+  await prisma.stayActivity.createMany({
+    data: [
+      { stayId: pastStay.id, type: "FEEDBACK_SUBMITTED", message: "Staff feedback submitted (5/5)", actor: "Priya Nair", createdAt: daysFromNow(-2) },
+      { stayId: pastStay.id, type: "FEEDBACK_REPLY", message: "Staff replied to feedback", actor: "Morgan Ellis", createdAt: daysFromNow(-2) },
+    ],
+  });
+
   console.log("\n────────────────────────────────────────");
-  console.log("  Loomstay seed complete (Stage 3)");
+  console.log("  Loomstay seed complete");
   console.log("────────────────────────────────────────");
   console.log("  Guest portal:  /g/seaside");
   console.log("    Room 204  ·  access code: " + demoCode + "  (active stay, 2 open requests)");
   console.log("");
   console.log("  Staff login:   /staff/login");
-  console.log("    Manager       manager@seaside.test      / " + managerPw + "   (all requests)");
-  console.log("    Reception     reception@seaside.test    / " + receptionPw + " (all requests)");
-  console.log("    Housekeeping  housekeeping@seaside.test / " + housekeepingPw + " (housekeeping + amenities only)");
+  console.log("    Manager        manager@seaside.test  / " + managerPw + "   (all requests, content edit, feedback)");
+  console.log("    Reception      reception@seaside.test / " + receptionPw + " (all requests, content view, feedback)");
+  console.log("    Housekeeping   housekeeping@seaside.test / " + housekeepingPw + " (housekeeping + amenities only)");
+  console.log("    Content Admin  content@seaside.test  / " + contentAdminPw + " (content edit only)");
+  console.log("    Platform Admin platform@seaside.test / " + platformAdminPw + " (all requests, content edit, feedback)");
   console.log("");
   console.log("  Past stay: Priya Nair, room 101 (checked out) with a completed request.");
+  console.log("  Feedback: 1 acknowledged (needs attention) + 1 resolved.");
   console.log("────────────────────────────────────────\n");
 }
 

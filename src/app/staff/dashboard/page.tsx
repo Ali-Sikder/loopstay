@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
-import { getStaffSession, canViewStays, canViewRequests, visibleRequestTypes } from "@/lib/staff-session";
-import { getDueCheckouts, getOpenRequestsSnapshot, formatAge } from "@/lib/dashboard";
+import { getStaffSession, canViewStays, canViewRequests, canViewFeedback, visibleRequestTypes } from "@/lib/staff-session";
+import { getDueCheckouts, getOpenRequestsSnapshot, getFeedbackNeedsAttentionCount, formatAge } from "@/lib/dashboard";
 import { formatDate } from "@/lib/stays";
 import { TYPE_LABEL, PRIORITY_LABEL, PRIORITY_BADGE } from "@/lib/requests";
 
@@ -19,7 +19,8 @@ export default async function StaffDashboardPage() {
 
   const showStays = canViewStays(session.role);
   const showRequests = canViewRequests(session.role);
-  if (!showStays && !showRequests) {
+  const showFeedback = canViewFeedback(session.role);
+  if (!showStays && !showRequests && !showFeedback) {
     return (
       <main className="mx-auto max-w-2xl px-6 py-16">
         <h1 className="text-xl font-semibold">Dashboard</h1>
@@ -29,9 +30,10 @@ export default async function StaffDashboardPage() {
   }
 
   const allowedTypes = visibleRequestTypes(session.role);
-  const [stays, requests] = await Promise.all([
+  const [stays, requests, feedbackNeedsAttention] = await Promise.all([
     showStays ? getDueCheckouts(session.hotelId) : null,
     showRequests ? getOpenRequestsSnapshot(session.hotelId, allowedTypes) : null,
+    showFeedback ? getFeedbackNeedsAttentionCount(session.hotelId) : null,
   ]);
 
   return (
@@ -84,6 +86,13 @@ export default async function StaffDashboardPage() {
           ) : (
             <p className="text-sm text-slate-400">No open requests.</p>
           )}
+        </section>
+      ) : null}
+
+      {feedbackNeedsAttention !== null ? (
+        <section className="mt-8">
+          <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-rose-600">Feedback</h2>
+          <Tile label="Needs attention" value={feedbackNeedsAttention} tone="text-rose-600" />
         </section>
       ) : null}
     </main>

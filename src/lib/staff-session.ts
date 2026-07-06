@@ -57,3 +57,13 @@ export function canActOnRequest(role: Role, type: RequestType): boolean {
   const allowed = visibleRequestTypes(role);
   return allowed === null || allowed.includes(type);
 }
+
+// ── Stage 5: hotel content access ──────────────────────────────
+export const CONTENT_VIEW_ROLES: Role[] = ["RECEPTION", "MANAGER", "CONTENT_ADMIN", "PLATFORM_ADMIN"];
+export const CONTENT_EDIT_ROLES: Role[] = ["MANAGER", "CONTENT_ADMIN", "PLATFORM_ADMIN"];
+export function canViewContent(role: Role): boolean { return CONTENT_VIEW_ROLES.includes(role); }
+export function canEditContent(role: Role): boolean { return CONTENT_EDIT_ROLES.includes(role); }
+
+// ── Stage 6: feedback access ────────────────────────────────────
+export const FEEDBACK_ROLES: Role[] = ["MANAGER", "RECEPTION", "PLATFORM_ADMIN"];
+export function canViewFeedback(role: Role): boolean { return FEEDBACK_ROLES.includes(role); }

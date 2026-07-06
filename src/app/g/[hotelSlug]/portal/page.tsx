@@ -16,7 +16,10 @@ export default async function PortalPage({ params }: { params: { hotelSlug: stri
 
   const hotel = await prisma.hotel.findUnique({
     where: { slug: session.hotelSlug },
-    select: { name: true, brandColor: true, wifiInfo: true, parkingInfo: true, breakfastInfo: true, checkoutInfo: true, emergencyInfo: true },
+    select: {
+      name: true, brandColor: true, logoUrl: true, coverImageUrl: true,
+      wifiInfo: true, parkingInfo: true, breakfastInfo: true, checkoutInfo: true, emergencyInfo: true,
+    },
   });
 
   const openRequests = await prisma.guestRequest.count({
@@ -36,12 +39,24 @@ export default async function PortalPage({ params }: { params: { hotelSlug: stri
   return (
     <main className="mx-auto min-h-screen max-w-md px-5 py-8"
       style={{ ["--brand-color" as string]: hotel?.brandColor ?? "#0f766e" }}>
-      <header className="rounded-2xl bg-brand p-6 text-white shadow-sm">
-        <p className="text-sm/relaxed opacity-90">{isReturning ? `Welcome back, ${firstName}` : `Welcome, ${firstName}`}</p>
-        <h1 className="mt-1 text-xl font-semibold">{hotel?.name}</h1>
-        <div className="mt-4 flex items-center justify-between text-sm">
-          <div><p className="opacity-80">Room</p><p className="text-lg font-medium">{session.roomNumber}</p></div>
-          <div className="text-right"><p className="opacity-80">Checkout</p><p className="font-medium">{formatCheckout(session.checkOutAt)}</p></div>
+      <header className="overflow-hidden rounded-2xl bg-brand text-white shadow-sm">
+        {hotel?.coverImageUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={hotel.coverImageUrl} alt="" className="h-32 w-full object-cover" />
+        ) : null}
+        <div className="p-6">
+          <p className="text-sm/relaxed opacity-90">{isReturning ? `Welcome back, ${firstName}` : `Welcome, ${firstName}`}</p>
+          <div className="mt-1 flex items-center gap-2">
+            {hotel?.logoUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={hotel.logoUrl} alt="" className="h-8 w-8 rounded-full bg-white/10 object-contain" />
+            ) : null}
+            <h1 className="text-xl font-semibold">{hotel?.name}</h1>
+          </div>
+          <div className="mt-4 flex items-center justify-between text-sm">
+            <div><p className="opacity-80">Room</p><p className="text-lg font-medium">{session.roomNumber}</p></div>
+            <div className="text-right"><p className="opacity-80">Checkout</p><p className="font-medium">{formatCheckout(session.checkOutAt)}</p></div>
+          </div>
         </div>
       </header>
 
@@ -77,9 +92,17 @@ export default async function PortalPage({ params }: { params: { hotelSlug: stri
       </section>
 
       <section className="mt-6">
+        <Link href={`/g/${params.hotelSlug}/feedback`}
+          className="block rounded-xl border border-slate-200 bg-white p-4 transition hover:border-slate-300 hover:shadow-sm">
+          <p className="font-medium">Feedback</p>
+          <p className="mt-1 text-sm text-slate-500">Tell us how your stay is going</p>
+        </Link>
+      </section>
+
+      <section className="mt-6">
         <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-500">Coming soon</h2>
         <div className="grid grid-cols-2 gap-3 text-sm">
-          {["In-room dining", "Feedback"].map((label) => (
+          {["In-room dining"].map((label) => (
             <div key={label} className="rounded-xl border border-dashed border-slate-300 bg-white/60 p-4 text-slate-400">{label}</div>
           ))}
         </div>

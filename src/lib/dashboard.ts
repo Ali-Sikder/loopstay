@@ -1,5 +1,6 @@
 import { prisma } from "./prisma";
 import { stayAccess } from "./stays";
+import { NEEDS_ATTENTION_STATUSES } from "./feedback";
 
 type RequestType = string;
 
@@ -48,6 +49,12 @@ export async function getOpenRequestsSnapshot(hotelId: string, allowedTypes: Req
     if (!oldestOpenAt || r.createdAt < oldestOpenAt) oldestOpenAt = r.createdAt;
   }
   return { total: requests.length, byPriority, awaitingReplyCount, oldestOpenAt };
+}
+
+export async function getFeedbackNeedsAttentionCount(hotelId: string): Promise<number> {
+  return prisma.guestFeedback.count({
+    where: { hotelId, status: { in: NEEDS_ATTENTION_STATUSES } },
+  });
 }
 
 export function formatAge(date: Date, now: Date = new Date()): string {
