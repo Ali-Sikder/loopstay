@@ -8,6 +8,10 @@ import {
   TYPE_LABEL,
   PRIORITY_LABEL,
 } from "@/lib/requests";
+import Card from "@/components/ui/Card";
+import FormField, { inputClass } from "@/components/ui/FormField";
+import Button from "@/components/ui/Button";
+import Alert from "@/components/ui/Alert";
 
 export default function NewRequestForm({
   hotelSlug,
@@ -50,72 +54,40 @@ export default function NewRequestForm({
   }
 
   if (!open) {
-    return (
-      <button
-        onClick={() => setOpen(true)}
-        className="w-full rounded-xl bg-brand px-4 py-3 text-sm font-medium text-white transition hover:opacity-90"
-      >
-        + New request
-      </button>
-    );
+    return <Button onClick={() => setOpen(true)} className="w-full">+ New request</Button>;
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-3 rounded-xl border border-slate-200 bg-white p-4">
-      <div className="grid grid-cols-2 gap-3">
-        <div>
-          <label className="block text-sm font-medium text-slate-700">Type</label>
-          <select
-            value={type}
-            onChange={(e) => setType(e.target.value)}
-            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-brand focus:ring-1 focus:ring-brand"
-          >
-            {REQUEST_TYPES.map((t) => (
-              <option key={t} value={t}>{TYPE_LABEL[t]}</option>
-            ))}
-          </select>
+    <Card>
+      <form onSubmit={onSubmit} className="space-y-3">
+        <div className="grid grid-cols-2 gap-3">
+          <FormField label="Type">
+            <select value={type} onChange={(e) => setType(e.target.value)} className={inputClass}>
+              {REQUEST_TYPES.map((t) => <option key={t} value={t}>{TYPE_LABEL[t]}</option>)}
+            </select>
+          </FormField>
+          <FormField label="Priority">
+            <select value={priority} onChange={(e) => setPriority(e.target.value)} className={inputClass}>
+              {REQUEST_PRIORITIES.map((p) => <option key={p} value={p}>{PRIORITY_LABEL[p]}</option>)}
+            </select>
+          </FormField>
         </div>
-        <div>
-          <label className="block text-sm font-medium text-slate-700">Priority</label>
-          <select
-            value={priority}
-            onChange={(e) => setPriority(e.target.value)}
-            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-brand focus:ring-1 focus:ring-brand"
-          >
-            {REQUEST_PRIORITIES.map((p) => (
-              <option key={p} value={p}>{PRIORITY_LABEL[p]}</option>
-            ))}
-          </select>
+        <FormField label="Message">
+          <textarea
+            value={message}
+            onChange={(e) => setMessage(e.target.value)}
+            required
+            rows={3}
+            placeholder="e.g. Could we get two extra towels, please?"
+            className={inputClass}
+          />
+        </FormField>
+        {error ? <Alert tone="error">{error}</Alert> : null}
+        <div className="flex gap-2">
+          <Button type="submit" disabled={loading} className="flex-1">{loading ? "Sending…" : "Send request"}</Button>
+          <Button type="button" variant="secondary" onClick={() => setOpen(false)}>Cancel</Button>
         </div>
-      </div>
-      <div>
-        <label className="block text-sm font-medium text-slate-700">Message</label>
-        <textarea
-          value={message}
-          onChange={(e) => setMessage(e.target.value)}
-          required
-          rows={3}
-          placeholder="e.g. Could we get two extra towels, please?"
-          className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-brand focus:ring-1 focus:ring-brand"
-        />
-      </div>
-      {error ? <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p> : null}
-      <div className="flex gap-2">
-        <button
-          type="submit"
-          disabled={loading}
-          className="flex-1 rounded-lg bg-brand px-4 py-2.5 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-60"
-        >
-          {loading ? "Sending…" : "Send request"}
-        </button>
-        <button
-          type="button"
-          onClick={() => setOpen(false)}
-          className="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-50"
-        >
-          Cancel
-        </button>
-      </div>
-    </form>
+      </form>
+    </Card>
   );
 }

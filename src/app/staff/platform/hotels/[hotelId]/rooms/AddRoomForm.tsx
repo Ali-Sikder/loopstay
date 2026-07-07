@@ -2,6 +2,10 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Card from "@/components/ui/Card";
+import { inputClass } from "@/components/ui/FormField";
+import Button from "@/components/ui/Button";
+import Alert from "@/components/ui/Alert";
 
 export default function AddRoomForm({ hotelId, canAdd }: { hotelId: string; canAdd: boolean }) {
   const router = useRouter();
@@ -36,19 +40,16 @@ export default function AddRoomForm({ hotelId, canAdd }: { hotelId: string; canA
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-3 rounded-xl border border-slate-200 bg-white p-5">
-      {error ? <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p> : null}
-      {!canAdd ? <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-700">Room limit reached — raise the limit on the hotel detail page before adding more rooms.</p> : null}
-      <div className="flex gap-3">
-        <input required value={number} onChange={(e) => setNumber(e.target.value)} placeholder="Room number"
-          className="w-1/2 rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-brand focus:ring-1 focus:ring-brand" />
-        <input value={type} onChange={(e) => setType(e.target.value)} placeholder="Type (optional)"
-          className="w-1/2 rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-brand focus:ring-1 focus:ring-brand" />
-      </div>
-      <button type="submit" disabled={saving}
-        className="rounded-lg bg-brand px-4 py-2.5 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-60">
-        {saving ? "Adding…" : "Add room"}
-      </button>
-    </form>
+    <Card>
+      <form onSubmit={onSubmit} className="space-y-3">
+        {error ? <Alert tone="error">{error}</Alert> : null}
+        {!canAdd ? <Alert tone="warning">Room limit reached — raise the limit on the Subscription tab before adding more rooms.</Alert> : null}
+        <div className="flex flex-col gap-3 sm:flex-row">
+          <input required value={number} onChange={(e) => setNumber(e.target.value)} placeholder="Room number" className={`sm:w-1/2 ${inputClass}`} />
+          <input value={type} onChange={(e) => setType(e.target.value)} placeholder="Type (optional)" className={`sm:w-1/2 ${inputClass}`} />
+        </div>
+        <Button type="submit" disabled={saving}>{saving ? "Adding…" : "Add room"}</Button>
+      </form>
+    </Card>
   );
 }

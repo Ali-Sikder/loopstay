@@ -3,6 +3,10 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { GUIDE_CATEGORIES, GUIDE_CATEGORY_LABEL } from "@/lib/guide";
+import Card from "@/components/ui/Card";
+import FormField, { inputClass } from "@/components/ui/FormField";
+import Button from "@/components/ui/Button";
+import Alert from "@/components/ui/Alert";
 
 export default function NewGuideItemForm() {
   const router = useRouter();
@@ -39,72 +43,35 @@ export default function NewGuideItemForm() {
   }
 
   if (!open) {
-    return (
-      <button
-        onClick={() => setOpen(true)}
-        className="w-full rounded-xl bg-brand px-4 py-3 text-sm font-medium text-white transition hover:opacity-90"
-      >
-        + New guide item
-      </button>
-    );
+    return <Button onClick={() => setOpen(true)} className="w-full">+ New guide item</Button>;
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-3 rounded-xl border border-slate-200 bg-white p-4">
-      <div className="grid grid-cols-2 gap-3">
-        <div>
-          <label className="block text-sm font-medium text-slate-700">Title</label>
-          <input
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            required
-            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-brand focus:ring-1 focus:ring-brand"
-          />
+    <Card>
+      <form onSubmit={onSubmit} className="space-y-3">
+        <div className="grid grid-cols-2 gap-3">
+          <FormField label="Title">
+            <input value={title} onChange={(e) => setTitle(e.target.value)} required className={inputClass} />
+          </FormField>
+          <FormField label="Category">
+            <select value={category} onChange={(e) => setCategory(e.target.value)} className={inputClass}>
+              {GUIDE_CATEGORIES.map((c) => <option key={c} value={c}>{GUIDE_CATEGORY_LABEL[c]}</option>)}
+            </select>
+          </FormField>
         </div>
-        <div>
-          <label className="block text-sm font-medium text-slate-700">Category</label>
-          <select
-            value={category}
-            onChange={(e) => setCategory(e.target.value)}
-            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-brand focus:ring-1 focus:ring-brand"
-          >
-            {GUIDE_CATEGORIES.map((c) => (
-              <option key={c} value={c}>{GUIDE_CATEGORY_LABEL[c]}</option>
-            ))}
-          </select>
+        <FormField label="Body">
+          <textarea value={body} onChange={(e) => setBody(e.target.value)} required rows={3} className={inputClass} />
+        </FormField>
+        <label className="flex items-center gap-2 text-sm text-slate-700">
+          <input type="checkbox" checked={published} onChange={(e) => setPublished(e.target.checked)} />
+          Publish immediately
+        </label>
+        {error ? <Alert tone="error">{error}</Alert> : null}
+        <div className="flex gap-2">
+          <Button type="submit" disabled={loading} className="flex-1">{loading ? "Saving…" : "Create item"}</Button>
+          <Button type="button" variant="secondary" onClick={() => setOpen(false)}>Cancel</Button>
         </div>
-      </div>
-      <div>
-        <label className="block text-sm font-medium text-slate-700">Body</label>
-        <textarea
-          value={body}
-          onChange={(e) => setBody(e.target.value)}
-          required
-          rows={3}
-          className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-brand focus:ring-1 focus:ring-brand"
-        />
-      </div>
-      <label className="flex items-center gap-2 text-sm text-slate-700">
-        <input type="checkbox" checked={published} onChange={(e) => setPublished(e.target.checked)} />
-        Publish immediately
-      </label>
-      {error ? <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p> : null}
-      <div className="flex gap-2">
-        <button
-          type="submit"
-          disabled={loading}
-          className="flex-1 rounded-lg bg-brand px-4 py-2.5 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-60"
-        >
-          {loading ? "Saving…" : "Create item"}
-        </button>
-        <button
-          type="button"
-          onClick={() => setOpen(false)}
-          className="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-50"
-        >
-          Cancel
-        </button>
-      </div>
-    </form>
+      </form>
+    </Card>
   );
 }

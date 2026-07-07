@@ -17,6 +17,9 @@ import {
   toDatetimeLocalValue,
   DEPARTMENT_LABEL,
 } from "@/lib/tasks";
+import PageHeader from "@/components/ui/PageHeader";
+import Card from "@/components/ui/Card";
+import Badge from "@/components/ui/Badge";
 import StaffFeedbackPanel from "./StaffFeedbackPanel";
 import AssignmentPanel from "@/app/staff/AssignmentPanel";
 
@@ -28,13 +31,7 @@ export default async function StaffFeedbackDetail({
   const session = await getStaffSession();
   if (!session) redirect("/staff/login");
   if (!canViewFeedback(session.role)) {
-    return (
-      <main className="mx-auto max-w-2xl px-6 py-16">
-        <p className="text-sm text-slate-600">
-          Your role ({session.role}) does not have access to feedback.
-        </p>
-      </main>
-    );
+    return <div><p className="text-sm text-slate-600">Your role ({session.role}) does not have access to feedback.</p></div>;
   }
 
   const feedback = await prisma.guestFeedback.findFirst({
@@ -70,43 +67,33 @@ export default async function StaffFeedbackDetail({
   ];
 
   return (
-    <main className="mx-auto max-w-2xl px-6 py-10">
-      <Link href="/staff/feedback" className="text-sm text-brand hover:underline">
-        ← Back to feedback
-      </Link>
-
-      <div className="mt-4 flex items-start justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold text-amber-500">{ratingStars(feedback.rating)}</h1>
-          <div className="mt-1 flex items-center gap-2">
-            <Link href={`/staff/stays/${feedback.stayId}`} className="text-sm text-brand hover:underline">
-              View stay
-            </Link>
+    <div>
+      <PageHeader
+        title={ratingStars(feedback.rating)}
+        back={{ href: "/staff/feedback", label: "Feedback" }}
+        action={
+          <div className="flex flex-col items-end gap-1">
+            <Badge tone={FEEDBACK_STATUS_BADGE[feedback.status]}>{FEEDBACK_STATUS_LABEL[feedback.status]}</Badge>
+            {overdue ? <Badge tone="red">Overdue</Badge> : dueSoon ? <Badge tone="amber">Due soon</Badge> : null}
           </div>
-        </div>
-        <div className="flex flex-col items-end gap-1">
-          <span className={`rounded-full border px-2.5 py-1 text-xs font-medium ${FEEDBACK_STATUS_BADGE[feedback.status]}`}>
-            {FEEDBACK_STATUS_LABEL[feedback.status]}
-          </span>
-          {overdue ? (
-            <span className="rounded-full border border-red-200 bg-red-50 px-2 py-0.5 text-xs font-medium text-red-700">Overdue</span>
-          ) : dueSoon ? (
-            <span className="rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-700">Due soon</span>
-          ) : null}
-        </div>
+        }
+      />
+      <div className="-mt-4 mb-6">
+        <Link href={`/staff/stays/${feedback.stayId}`} className="text-sm text-brand hover:underline">View stay</Link>
       </div>
 
-      <dl className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-slate-200 bg-slate-200 sm:grid-cols-4">
-        {reportItems.map((item) => (
-          <div key={item.label} className="bg-white p-4">
-            <dt className="text-xs font-medium uppercase tracking-wide text-slate-400">{item.label}</dt>
-            <dd className="mt-1 text-sm text-slate-800">{item.value}</dd>
-          </div>
-        ))}
-      </dl>
+      <Card bodyClassName="p-0" className="mb-6">
+        <dl className="grid grid-cols-2 gap-px overflow-hidden bg-slate-100 sm:grid-cols-4">
+          {reportItems.map((item) => (
+            <div key={item.label} className="bg-white p-4">
+              <dt className="text-xs font-medium uppercase tracking-wide text-slate-400">{item.label}</dt>
+              <dd className="mt-1 text-sm text-slate-800">{item.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </Card>
 
-      <section className="mt-6">
-        <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-500">Conversation</h2>
+      <Card title="Conversation" className="mb-6">
         <div className="space-y-3">
           {feedback.messages.map((m) => {
             const fromGuest = m.author === "GUEST";
@@ -135,8 +122,9 @@ export default async function StaffFeedbackDetail({
               </div>
             );
           })}
+          {feedback.messages.length === 0 ? <p className="text-sm text-slate-400">No messages yet.</p> : null}
         </div>
-      </section>
+      </Card>
 
       <StaffFeedbackPanel feedbackId={feedback.id} status={feedback.status} />
 
@@ -149,6 +137,6 @@ export default async function StaffFeedbackDetail({
           dueAtValue={feedback.dueAt ? toDatetimeLocalValue(feedback.dueAt) : ""}
         />
       ) : null}
-    </main>
+    </div>
   );
 }

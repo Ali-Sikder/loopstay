@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { getGuestSession } from "@/lib/guest-session";
 import { CATEGORY_LABEL, FEEDBACK_STATUS_LABEL, FEEDBACK_STATUS_BADGE, ratingStars } from "@/lib/feedback";
 import { formatDateTime } from "@/lib/requests";
+import Badge from "@/components/ui/Badge";
 
 export default async function GuestFeedbackDetail({
   params,
@@ -22,7 +23,7 @@ export default async function GuestFeedbackDetail({
   if (!feedback) notFound();
 
   return (
-    <main className="mx-auto min-h-screen max-w-md px-5 py-8">
+    <main className="mx-auto min-h-screen max-w-md px-4 py-8 sm:px-5">
       <Link href={`/g/${params.hotelSlug}/feedback`} className="text-sm text-brand hover:underline">
         ← Back to feedback
       </Link>
@@ -32,9 +33,7 @@ export default async function GuestFeedbackDetail({
           <h1 className="text-xl font-semibold text-amber-500">{ratingStars(feedback.rating)}</h1>
           <p className="mt-1 text-sm text-slate-500">{CATEGORY_LABEL[feedback.category]} · {formatDateTime(feedback.createdAt)}</p>
         </div>
-        <span className={`rounded-full border px-2.5 py-1 text-xs font-medium ${FEEDBACK_STATUS_BADGE[feedback.status]}`}>
-          {FEEDBACK_STATUS_LABEL[feedback.status]}
-        </span>
+        <Badge tone={FEEDBACK_STATUS_BADGE[feedback.status]}>{FEEDBACK_STATUS_LABEL[feedback.status]}</Badge>
       </div>
 
       <section className="mt-6 space-y-3">

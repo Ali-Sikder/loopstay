@@ -11,7 +11,7 @@ export default async function GuestLoginPage({ params }: { params: { hotelSlug: 
   const session = await getGuestSession();
   if (session && session.hotelSlug === hotel.slug) redirect(`/g/${hotel.slug}/portal`);
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center px-6 py-12"
+    <main className="flex min-h-screen flex-col items-center justify-center px-5 py-12 sm:px-6"
       style={{ ["--brand-color" as string]: hotel.brandColor }}>
       <div className="w-full max-w-sm">
         <div className="mb-8 text-center">

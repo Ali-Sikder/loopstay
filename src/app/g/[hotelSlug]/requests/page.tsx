@@ -10,6 +10,9 @@ import {
   PRIORITY_BADGE,
   formatDateTime,
 } from "@/lib/requests";
+import Badge from "@/components/ui/Badge";
+import EmptyState from "@/components/ui/EmptyState";
+import { InboxIcon } from "@/components/ui/Icon";
 import NewRequestForm from "./NewRequestForm";
 
 export default async function GuestRequestsPage({
@@ -27,12 +30,10 @@ export default async function GuestRequestsPage({
   const hotel = await prisma.hotel.findUnique({ where: { slug: session.hotelSlug }, select: { featureGuestRequestsEnabled: true } });
   if (!hotel?.featureGuestRequestsEnabled) {
     return (
-      <main className="mx-auto min-h-screen max-w-md px-5 py-8">
+      <main className="mx-auto min-h-screen max-w-md px-4 py-8 sm:px-5">
         <Link href={`/g/${params.hotelSlug}/portal`} className="text-sm text-brand hover:underline">← Back to portal</Link>
         <h1 className="mt-3 text-xl font-semibold">Requests &amp; messages</h1>
-        <p className="mt-6 rounded-xl border border-dashed border-slate-200 bg-white p-4 text-sm text-slate-400">
-          Requests aren&apos;t available for this hotel.
-        </p>
+        <div className="mt-6"><EmptyState title="Requests aren't available for this hotel." /></div>
       </main>
     );
   }
@@ -43,7 +44,7 @@ export default async function GuestRequestsPage({
   });
 
   return (
-    <main className="mx-auto min-h-screen max-w-md px-5 py-8">
+    <main className="mx-auto min-h-screen max-w-md px-4 py-8 sm:px-5">
       <Link href={`/g/${params.hotelSlug}/portal`} className="text-sm text-brand hover:underline">
         ← Back to portal
       </Link>
@@ -57,9 +58,7 @@ export default async function GuestRequestsPage({
       <section className="mt-6">
         <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-500">Your requests</h2>
         {requests.length === 0 ? (
-          <p className="rounded-xl border border-dashed border-slate-200 bg-white p-4 text-sm text-slate-400">
-            You have no requests yet.
-          </p>
+          <EmptyState icon={<InboxIcon />} title="You have no requests yet." />
         ) : (
           <ul className="space-y-2">
             {requests.map((r) => (
@@ -70,14 +69,10 @@ export default async function GuestRequestsPage({
                 >
                   <div className="flex items-center justify-between">
                     <span className="font-medium">{TYPE_LABEL[r.type]}</span>
-                    <span className={`rounded-full border px-2 py-0.5 text-xs font-medium ${STATUS_BADGE[r.status]}`}>
-                      {STATUS_LABEL[r.status]}
-                    </span>
+                    <Badge tone={STATUS_BADGE[r.status]}>{STATUS_LABEL[r.status]}</Badge>
                   </div>
                   <div className="mt-1 flex items-center gap-2 text-xs text-slate-400">
-                    <span className={`rounded-full border px-1.5 py-0.5 font-medium ${PRIORITY_BADGE[r.priority]}`}>
-                      {PRIORITY_LABEL[r.priority]}
-                    </span>
+                    <Badge tone={PRIORITY_BADGE[r.priority]}>{PRIORITY_LABEL[r.priority]}</Badge>
                     <span>{formatDateTime(r.createdAt)}</span>
                   </div>
                 </Link>

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getStaffSession, canAccessPlatform } from "@/lib/staff-session";
+import PageHeader from "@/components/ui/PageHeader";
 import InvoiceForm, { InvoiceValues } from "./InvoiceForm";
 
 function toDateInputValue(date: Date | null): string {
@@ -23,15 +24,15 @@ export default async function InvoiceDetailPage({ params }: { params: { invoiceI
   };
 
   return (
-    <main className="mx-auto max-w-2xl px-6 py-10">
-      <div className="mb-6">
-        <Link href="/staff/platform/invoices" className="text-sm text-brand hover:underline">← Invoices</Link>
-        <h1 className="mt-2 text-2xl font-semibold">{invoice.invoiceNumber}</h1>
-        <p className="text-sm text-slate-500">
-          <Link href={`/staff/platform/hotels/${invoice.hotel.id}`} className="hover:underline">{invoice.hotel.name}</Link>
-        </p>
-      </div>
+    <div className="max-w-xl">
+      <PageHeader
+        eyebrow="Platform Admin"
+        title={invoice.invoiceNumber}
+        description={invoice.hotel.name}
+        back={{ href: "/staff/platform/invoices", label: "Invoices" }}
+        action={<Link href={`/staff/platform/hotels/${invoice.hotel.id}`} className="text-sm text-brand hover:underline">View hotel</Link>}
+      />
       <InvoiceForm invoiceId={invoice.id} invoice={values} />
-    </main>
+    </div>
   );
 }

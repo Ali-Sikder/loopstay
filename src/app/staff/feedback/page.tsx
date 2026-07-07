@@ -5,6 +5,10 @@ import { getStaffSession, canViewFeedback } from "@/lib/staff-session";
 import { CATEGORY_LABEL, FEEDBACK_STATUS_LABEL, FEEDBACK_STATUS_BADGE, needsAttention, ratingStars } from "@/lib/feedback";
 import { formatDateTime } from "@/lib/requests";
 import { isFeedbackOpen, isOverdue, isDueSoon } from "@/lib/tasks";
+import PageHeader from "@/components/ui/PageHeader";
+import Badge from "@/components/ui/Badge";
+import EmptyState from "@/components/ui/EmptyState";
+import { StarIcon } from "@/components/ui/Icon";
 
 type Row = {
   id: string;
@@ -21,7 +25,7 @@ type Row = {
 
 function FeedbackList({ rows, empty }: { rows: Row[]; empty: string }) {
   if (rows.length === 0) {
-    return <p className="rounded-xl border border-dashed border-slate-200 bg-white p-4 text-sm text-slate-400">{empty}</p>;
+    return <EmptyState icon={<StarIcon />} title={empty} />;
   }
   return (
     <ul className="space-y-2">
@@ -36,9 +40,9 @@ function FeedbackList({ rows, empty }: { rows: Row[]; empty: string }) {
                 <span className="text-amber-500">{ratingStars(f.rating)}</span>
                 <span className="font-medium">{CATEGORY_LABEL[f.category]}</span>
                 {f.overdue ? (
-                  <span className="rounded-full border border-red-200 bg-red-50 px-2 py-0.5 text-xs font-medium text-red-700">Overdue</span>
+                  <Badge tone="red">Overdue</Badge>
                 ) : f.dueSoon ? (
-                  <span className="rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-700">Due soon</span>
+                  <Badge tone="amber">Due soon</Badge>
                 ) : null}
               </div>
               <p className="mt-1 text-sm text-slate-500">
@@ -46,9 +50,7 @@ function FeedbackList({ rows, empty }: { rows: Row[]; empty: string }) {
                 {f.assignedToName ? ` · Assigned: ${f.assignedToName}` : ""}
               </p>
             </div>
-            <span className={`rounded-full border px-2.5 py-1 text-xs font-medium ${FEEDBACK_STATUS_BADGE[f.status]}`}>
-              {FEEDBACK_STATUS_LABEL[f.status]}
-            </span>
+            <Badge tone={FEEDBACK_STATUS_BADGE[f.status]}>{FEEDBACK_STATUS_LABEL[f.status]}</Badge>
           </Link>
         </li>
       ))}
@@ -61,10 +63,10 @@ export default async function StaffFeedbackPage() {
   if (!session) redirect("/staff/login");
   if (!canViewFeedback(session.role)) {
     return (
-      <main className="mx-auto max-w-2xl px-6 py-16">
-        <h1 className="text-xl font-semibold">Feedback</h1>
-        <p className="mt-2 text-sm text-slate-600">Your role ({session.role}) does not have access to feedback.</p>
-      </main>
+      <div>
+        <PageHeader title="Feedback" />
+        <EmptyState title="No access" description={`Your role (${session.role}) does not have access to feedback.`} />
+      </div>
     );
   }
 
@@ -94,21 +96,20 @@ export default async function StaffFeedbackPage() {
   const resolved = rows.filter((f) => !needsAttention(f.status));
 
   return (
-    <main className="mx-auto max-w-2xl px-6 py-10">
-      <div className="mb-8">
-        <h1 className="text-2xl font-semibold">Feedback</h1>
-        <p className="text-sm text-slate-500">{session.name}</p>
+    <div>
+      <PageHeader title="Feedback" description={session.name} />
+
+      <div className="space-y-8">
+        <section>
+          <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-amber-600">Needs attention ({open.length})</h2>
+          <FeedbackList rows={open} empty="Nothing needs attention." />
+        </section>
+
+        <section>
+          <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-500">Resolved ({resolved.length})</h2>
+          <FeedbackList rows={resolved} empty="Nothing resolved yet." />
+        </section>
       </div>
-
-      <section className="mb-8">
-        <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-amber-600">Needs attention ({open.length})</h2>
-        <FeedbackList rows={open} empty="Nothing needs attention." />
-      </section>
-
-      <section>
-        <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-500">Resolved ({resolved.length})</h2>
-        <FeedbackList rows={resolved} empty="Nothing resolved yet." />
-      </section>
-    </main>
+    </div>
   );
 }

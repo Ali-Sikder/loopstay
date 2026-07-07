@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { getStaffSession, canAccessPlatform } from "@/lib/staff-session";
 import { TICKET_CATEGORY_LABEL } from "@/lib/tickets";
 import { formatDateTime } from "@/lib/requests";
+import PageHeader from "@/components/ui/PageHeader";
 import PlatformTicketPanel from "./PlatformTicketPanel";
 
 export default async function PlatformTicketDetailPage({ params }: { params: { ticketId: string } }) {
@@ -28,17 +29,17 @@ export default async function PlatformTicketDetailPage({ params }: { params: { t
   });
 
   return (
-    <main className="mx-auto max-w-2xl px-6 py-10">
-      <div className="mb-6">
-        <Link href="/staff/platform/tickets" className="text-sm text-brand hover:underline">← Support tickets</Link>
-        <h1 className="mt-2 text-2xl font-semibold">{ticket.title}</h1>
-        <p className="mt-1 text-sm text-slate-500">
-          <Link href={`/staff/platform/hotels/${ticket.hotel.id}`} className="hover:underline">{ticket.hotel.name}</Link>
-          {" · "}From {ticket.createdByStaff?.name ?? "Unknown"} · {TICKET_CATEGORY_LABEL[ticket.category] || ticket.category}
-          {ticket.location ? ` · ${ticket.location}` : ""}
-        </p>
-        <p className="text-xs text-slate-400">Created {formatDateTime(ticket.createdAt)} · Updated {formatDateTime(ticket.updatedAt)}</p>
-      </div>
+    <div>
+      <PageHeader
+        eyebrow="Platform Admin"
+        title={ticket.title}
+        description={`${ticket.hotel.name} · From ${ticket.createdByStaff?.name ?? "Unknown"} · ${TICKET_CATEGORY_LABEL[ticket.category] || ticket.category}${ticket.location ? ` · ${ticket.location}` : ""}`}
+        back={{ href: "/staff/platform/tickets", label: "Support tickets" }}
+      />
+      <p className="-mt-4 mb-6 text-xs text-slate-400">
+        <Link href={`/staff/platform/hotels/${ticket.hotel.id}`} className="hover:underline">View hotel</Link>
+        {" · "}Created {formatDateTime(ticket.createdAt)} · Updated {formatDateTime(ticket.updatedAt)}
+      </p>
 
       <ul className="mb-6 space-y-3">
         {ticket.messages.map((m) => (
@@ -56,6 +57,6 @@ export default async function PlatformTicketDetailPage({ params }: { params: { t
         ticketId={ticket.id} status={ticket.status} priority={ticket.priority}
         assignedToPlatformStaffId={ticket.assignedToPlatformStaffId} platformAdmins={platformAdmins}
       />
-    </main>
+    </div>
   );
 }

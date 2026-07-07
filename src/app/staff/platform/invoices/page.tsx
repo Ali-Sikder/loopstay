@@ -4,6 +4,9 @@ import { prisma } from "@/lib/prisma";
 import { getStaffSession, canAccessPlatform } from "@/lib/staff-session";
 import { INVOICE_STATUS_LABEL, INVOICE_STATUS_BADGE, formatCurrency } from "@/lib/billing";
 import { formatDate } from "@/lib/crm";
+import PageHeader from "@/components/ui/PageHeader";
+import Badge from "@/components/ui/Badge";
+import { Table, Thead, Tbody, Tr, Th, Td } from "@/components/ui/Table";
 import NewInvoiceForm from "./NewInvoiceForm";
 
 export default async function InvoicesPage() {
@@ -17,44 +20,32 @@ export default async function InvoicesPage() {
   ]);
 
   return (
-    <main className="mx-auto max-w-3xl px-6 py-10">
-      <div className="mb-8">
-        <h1 className="text-2xl font-semibold">Invoices</h1>
-        <p className="text-sm text-slate-500">Manual invoice tracking across all hotels.</p>
-      </div>
+    <div>
+      <PageHeader eyebrow="Platform Admin" title="Invoices" description="Manual invoice tracking across all hotels." />
 
       <div className="mb-6">
         <NewInvoiceForm hotels={hotels} />
       </div>
 
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
-        <table className="w-full text-left text-sm">
-          <thead className="bg-slate-50 text-xs font-medium uppercase tracking-wide text-slate-500">
-            <tr>
-              <th className="px-4 py-3">Invoice</th><th className="px-4 py-3">Hotel</th>
-              <th className="px-4 py-3">Amount</th><th className="px-4 py-3">Due</th><th className="px-4 py-3">Status</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-100">
-            {invoices.map((inv) => (
-              <tr key={inv.id} className="hover:bg-slate-50">
-                <td className="px-4 py-3">
-                  <Link href={`/staff/platform/invoices/${inv.id}`} className="font-medium text-brand hover:underline">{inv.invoiceNumber}</Link>
-                </td>
-                <td className="px-4 py-3 text-slate-600">{inv.hotel.name}</td>
-                <td className="px-4 py-3 text-slate-600">{formatCurrency(inv.amount, inv.currency)}</td>
-                <td className="px-4 py-3 text-slate-600">{inv.dueAt ? formatDate(inv.dueAt) : "—"}</td>
-                <td className="px-4 py-3">
-                  <span className={`inline-block rounded-full border px-2 py-0.5 text-xs font-medium ${INVOICE_STATUS_BADGE[inv.status]}`}>
-                    {INVOICE_STATUS_LABEL[inv.status] || inv.status}
-                  </span>
-                </td>
-              </tr>
-            ))}
-            {invoices.length === 0 ? <tr><td colSpan={5} className="px-4 py-6 text-center text-slate-400">No invoices yet.</td></tr> : null}
-          </tbody>
-        </table>
-      </div>
-    </main>
+      <Table>
+        <Thead>
+          <tr>
+            <Th>Invoice</Th><Th>Hotel</Th><Th>Amount</Th><Th>Due</Th><Th>Status</Th>
+          </tr>
+        </Thead>
+        <Tbody>
+          {invoices.map((inv) => (
+            <Tr key={inv.id}>
+              <Td><Link href={`/staff/platform/invoices/${inv.id}`} className="font-medium text-brand hover:underline">{inv.invoiceNumber}</Link></Td>
+              <Td className="text-slate-600">{inv.hotel.name}</Td>
+              <Td className="text-slate-600">{formatCurrency(inv.amount, inv.currency)}</Td>
+              <Td className="text-slate-600">{inv.dueAt ? formatDate(inv.dueAt) : "—"}</Td>
+              <Td><Badge tone={INVOICE_STATUS_BADGE[inv.status]}>{INVOICE_STATUS_LABEL[inv.status] || inv.status}</Badge></Td>
+            </Tr>
+          ))}
+          {invoices.length === 0 ? <tr><td colSpan={5} className="px-4 py-6 text-center text-slate-400">No invoices yet.</td></tr> : null}
+        </Tbody>
+      </Table>
+    </div>
   );
 }

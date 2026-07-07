@@ -6,6 +6,13 @@ import {
   TICKET_STATUSES, TICKET_STATUS_LABEL, TICKET_STATUS_BADGE,
   TICKET_CATEGORIES, TICKET_CATEGORY_LABEL, TICKET_PRIORITIES, TICKET_PRIORITY_LABEL,
 } from "@/lib/tickets";
+import PageHeader from "@/components/ui/PageHeader";
+import Card from "@/components/ui/Card";
+import Badge from "@/components/ui/Badge";
+import EmptyState from "@/components/ui/EmptyState";
+import { inputClass } from "@/components/ui/FormField";
+import Button from "@/components/ui/Button";
+import { LifeBuoyIcon } from "@/components/ui/Icon";
 
 export default async function PlatformTicketsPage({
   searchParams,
@@ -34,55 +41,57 @@ export default async function PlatformTicketsPage({
   }
 
   return (
-    <main className="mx-auto max-w-4xl px-6 py-10">
-      <div className="mb-6">
-        <h1 className="text-2xl font-semibold">Support tickets</h1>
-        <p className="text-sm text-slate-500">All support tickets from every hotel.</p>
-      </div>
+    <div>
+      <PageHeader eyebrow="Platform Admin" title="Support tickets" description="All support tickets from every hotel." />
 
-      <form className="mb-6 grid grid-cols-4 gap-3 rounded-xl border border-slate-200 bg-white p-4 text-sm" method="get">
-        <select name="hotelId" defaultValue={searchParams.hotelId ?? ""} className="rounded-lg border border-slate-300 px-3 py-2">
-          <option value="">All hotels</option>
-          {hotels.map((h) => <option key={h.id} value={h.id}>{h.name}</option>)}
-        </select>
-        <select name="status" defaultValue={searchParams.status ?? ""} className="rounded-lg border border-slate-300 px-3 py-2">
-          <option value="">All statuses</option>
-          {TICKET_STATUSES.map((s) => <option key={s} value={s}>{TICKET_STATUS_LABEL[s]}</option>)}
-        </select>
-        <select name="category" defaultValue={searchParams.category ?? ""} className="rounded-lg border border-slate-300 px-3 py-2">
-          <option value="">All categories</option>
-          {TICKET_CATEGORIES.map((c) => <option key={c} value={c}>{TICKET_CATEGORY_LABEL[c]}</option>)}
-        </select>
-        <select name="priority" defaultValue={searchParams.priority ?? ""} className="rounded-lg border border-slate-300 px-3 py-2">
-          <option value="">All priorities</option>
-          {TICKET_PRIORITIES.map((p) => <option key={p} value={p}>{TICKET_PRIORITY_LABEL[p]}</option>)}
-        </select>
-        <button type="submit" className="col-span-4 rounded-lg bg-brand px-4 py-2 text-white">Filter</button>
-      </form>
+      <Card className="mb-6">
+        <form className="grid grid-cols-2 gap-3 sm:grid-cols-4" method="get">
+          <select name="hotelId" defaultValue={searchParams.hotelId ?? ""} className={inputClass}>
+            <option value="">All hotels</option>
+            {hotels.map((h) => <option key={h.id} value={h.id}>{h.name}</option>)}
+          </select>
+          <select name="status" defaultValue={searchParams.status ?? ""} className={inputClass}>
+            <option value="">All statuses</option>
+            {TICKET_STATUSES.map((s) => <option key={s} value={s}>{TICKET_STATUS_LABEL[s]}</option>)}
+          </select>
+          <select name="category" defaultValue={searchParams.category ?? ""} className={inputClass}>
+            <option value="">All categories</option>
+            {TICKET_CATEGORIES.map((c) => <option key={c} value={c}>{TICKET_CATEGORY_LABEL[c]}</option>)}
+          </select>
+          <select name="priority" defaultValue={searchParams.priority ?? ""} className={inputClass}>
+            <option value="">All priorities</option>
+            {TICKET_PRIORITIES.map((p) => <option key={p} value={p}>{TICKET_PRIORITY_LABEL[p]}</option>)}
+          </select>
+          <Button type="submit" size="sm" className="col-span-2 sm:col-span-4">Filter</Button>
+        </form>
+      </Card>
 
       {Object.values(searchParams).some(Boolean) ? (
-        <p className="mb-4 text-xs text-slate-400"><Link href={filterUrl({ hotelId: undefined, status: undefined, category: undefined, priority: undefined })} className="hover:underline">Clear filters</Link></p>
+        <p className="mb-4 text-xs text-slate-400">
+          <Link href={filterUrl({ hotelId: undefined, status: undefined, category: undefined, priority: undefined })} className="hover:underline">Clear filters</Link>
+        </p>
       ) : null}
 
-      <ul className="space-y-3">
-        {tickets.map((t) => (
-          <li key={t.id}>
-            <Link href={`/staff/platform/tickets/${t.id}`}
-              className="block rounded-xl border border-slate-200 bg-white p-4 transition hover:border-slate-300 hover:shadow-sm">
-              <div className="flex items-center justify-between">
-                <p className="font-medium">{t.title}</p>
-                <span className={`inline-block rounded-full border px-2 py-0.5 text-xs font-medium ${TICKET_STATUS_BADGE[t.status]}`}>
-                  {TICKET_STATUS_LABEL[t.status] || t.status}
-                </span>
-              </div>
-              <p className="mt-1 text-xs text-slate-400">
-                {t.hotel.name} · {TICKET_CATEGORY_LABEL[t.category] || t.category} · {TICKET_PRIORITY_LABEL[t.priority] || t.priority} priority
-              </p>
-            </Link>
-          </li>
-        ))}
-        {tickets.length === 0 ? <p className="text-sm text-slate-500">No tickets match this filter.</p> : null}
-      </ul>
-    </main>
+      {tickets.length === 0 ? (
+        <EmptyState icon={<LifeBuoyIcon />} title="No tickets match this filter" />
+      ) : (
+        <ul className="space-y-3">
+          {tickets.map((t) => (
+            <li key={t.id}>
+              <Link href={`/staff/platform/tickets/${t.id}`}
+                className="block rounded-xl border border-slate-200 bg-white p-4 transition hover:border-slate-300 hover:shadow-sm">
+                <div className="flex items-center justify-between">
+                  <p className="font-medium">{t.title}</p>
+                  <Badge tone={TICKET_STATUS_BADGE[t.status]}>{TICKET_STATUS_LABEL[t.status] || t.status}</Badge>
+                </div>
+                <p className="mt-1 text-xs text-slate-400">
+                  {t.hotel.name} · {TICKET_CATEGORY_LABEL[t.category] || t.category} · {TICKET_PRIORITY_LABEL[t.priority] || t.priority} priority
+                </p>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   );
 }

@@ -5,6 +5,7 @@ import { getGuestSession } from "@/lib/guest-session";
 import { ORDER_STATUS_LABEL, ORDER_STATUS_BADGE, PAYMENT_METHOD_LABEL } from "@/lib/orders";
 import { formatCurrency } from "@/lib/billing";
 import { formatDateTime } from "@/lib/requests";
+import Badge from "@/components/ui/Badge";
 import GuestOrderReplyForm from "./GuestOrderReplyForm";
 
 export default async function GuestOrderThread({
@@ -30,16 +31,14 @@ export default async function GuestOrderThread({
   const closed = order.status === "COMPLETED" || order.status === "CANCELLED";
 
   return (
-    <main className="mx-auto min-h-screen max-w-md px-5 py-8">
+    <main className="mx-auto min-h-screen max-w-md px-4 py-8 sm:px-5">
       <Link href={`/g/${params.hotelSlug}/orders`} className="text-sm text-brand hover:underline">
         ← All orders
       </Link>
 
       <div className="mt-3 flex items-center justify-between">
         <h1 className="text-xl font-semibold">Your order</h1>
-        <span className={`rounded-full border px-2 py-0.5 text-xs font-medium ${ORDER_STATUS_BADGE[order.status]}`}>
-          {ORDER_STATUS_LABEL[order.status]}
-        </span>
+        <Badge tone={ORDER_STATUS_BADGE[order.status]}>{ORDER_STATUS_LABEL[order.status]}</Badge>
       </div>
       <p className="mt-1 text-xs text-slate-400">{formatDateTime(order.createdAt)}</p>
 

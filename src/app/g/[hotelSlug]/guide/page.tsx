@@ -3,6 +3,8 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getGuestSession } from "@/lib/guest-session";
 import { GUIDE_CATEGORIES, GUIDE_CATEGORY_LABEL } from "@/lib/guide";
+import EmptyState from "@/components/ui/EmptyState";
+import { BookIcon } from "@/components/ui/Icon";
 
 export default async function GuestGuidePage({ params }: { params: { hotelSlug: string } }) {
   const session = await getGuestSession();
@@ -12,12 +14,10 @@ export default async function GuestGuidePage({ params }: { params: { hotelSlug: 
 
   if (!hotel?.featureGuideEnabled) {
     return (
-      <main className="mx-auto min-h-screen max-w-md px-5 py-8">
+      <main className="mx-auto min-h-screen max-w-md px-4 py-8 sm:px-5">
         <Link href={`/g/${params.hotelSlug}/portal`} className="text-sm text-brand hover:underline">← Back to portal</Link>
         <h1 className="mt-3 text-xl font-semibold">Hotel guide</h1>
-        <p className="mt-6 rounded-xl border border-dashed border-slate-200 bg-white p-4 text-sm text-slate-400">
-          The hotel guide isn&apos;t available for this hotel.
-        </p>
+        <div className="mt-6"><EmptyState title="The hotel guide isn't available for this hotel." /></div>
       </main>
     );
   }
@@ -33,16 +33,14 @@ export default async function GuestGuidePage({ params }: { params: { hotelSlug: 
   })).filter((group) => group.items.length > 0);
 
   return (
-    <main className="mx-auto min-h-screen max-w-md px-5 py-8">
+    <main className="mx-auto min-h-screen max-w-md px-4 py-8 sm:px-5">
       <Link href={`/g/${params.hotelSlug}/portal`} className="text-sm text-brand hover:underline">
         ← Back to portal
       </Link>
       <h1 className="mt-3 text-xl font-semibold">Hotel guide</h1>
 
       {byCategory.length === 0 ? (
-        <p className="mt-6 rounded-xl border border-dashed border-slate-200 bg-white p-4 text-sm text-slate-400">
-          The hotel guide isn&apos;t available yet.
-        </p>
+        <div className="mt-6"><EmptyState icon={<BookIcon />} title="The hotel guide isn't available yet." /></div>
       ) : (
         <div className="mt-6 space-y-6">
           {byCategory.map((group) => (

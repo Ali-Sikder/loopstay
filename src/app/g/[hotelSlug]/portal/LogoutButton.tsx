@@ -1,6 +1,8 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import Button from "@/components/ui/Button";
+
 export default function LogoutButton({ hotelSlug }: { hotelSlug: string }) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
@@ -10,9 +12,8 @@ export default function LogoutButton({ hotelSlug }: { hotelSlug: string }) {
     router.push(`/g/${hotelSlug}`); router.refresh();
   }
   return (
-    <button onClick={onClick} disabled={loading}
-      className="w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-50 disabled:opacity-60">
+    <Button onClick={onClick} disabled={loading} variant="secondary" className="w-full">
       {loading ? "Signing out…" : "Sign out"}
-    </button>
+    </Button>
   );
 }

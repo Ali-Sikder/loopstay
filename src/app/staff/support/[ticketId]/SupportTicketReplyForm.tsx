@@ -2,6 +2,10 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Card from "@/components/ui/Card";
+import { inputClass } from "@/components/ui/FormField";
+import Button from "@/components/ui/Button";
+import Alert from "@/components/ui/Alert";
 
 export default function SupportTicketReplyForm({ ticketId }: { ticketId: string }) {
   const router = useRouter();
@@ -34,14 +38,12 @@ export default function SupportTicketReplyForm({ ticketId }: { ticketId: string 
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-3 rounded-xl border border-slate-200 bg-white p-5">
-      {error ? <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p> : null}
-      <textarea required value={body} onChange={(e) => setBody(e.target.value)} rows={3} placeholder="Reply…"
-        className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-brand focus:ring-1 focus:ring-brand" />
-      <button type="submit" disabled={saving}
-        className="rounded-lg bg-brand px-4 py-2.5 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-60">
-        {saving ? "Sending…" : "Send reply"}
-      </button>
-    </form>
+    <Card>
+      <form onSubmit={onSubmit} className="space-y-3">
+        {error ? <Alert tone="error">{error}</Alert> : null}
+        <textarea required value={body} onChange={(e) => setBody(e.target.value)} rows={3} placeholder="Reply…" className={inputClass} />
+        <Button type="submit" disabled={saving}>{saving ? "Sending…" : "Send reply"}</Button>
+      </form>
+    </Card>
   );
 }

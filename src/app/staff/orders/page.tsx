@@ -5,6 +5,10 @@ import { getStaffSession, canViewOrders, visibleOrderDepartments } from "@/lib/s
 import { ORDER_STATUS_LABEL, ORDER_STATUS_BADGE, ORDER_OPEN_STATUSES } from "@/lib/orders";
 import { formatCurrency } from "@/lib/billing";
 import { formatDateTime } from "@/lib/requests";
+import PageHeader from "@/components/ui/PageHeader";
+import Badge from "@/components/ui/Badge";
+import EmptyState from "@/components/ui/EmptyState";
+import { ShoppingBagIcon } from "@/components/ui/Icon";
 
 type Row = {
   id: string;
@@ -19,7 +23,7 @@ type Row = {
 
 function OrderList({ rows, empty }: { rows: Row[]; empty: string }) {
   if (rows.length === 0) {
-    return <p className="rounded-xl border border-dashed border-slate-200 bg-white p-4 text-sm text-slate-400">{empty}</p>;
+    return <EmptyState icon={<ShoppingBagIcon />} title={empty} />;
   }
   return (
     <ul className="space-y-2">
@@ -33,9 +37,7 @@ function OrderList({ rows, empty }: { rows: Row[]; empty: string }) {
                 Room {r.roomNumber} · {r.guestName} · {formatCurrency(r.totalAmount, r.currency)} · {formatDateTime(r.updatedAt)}
               </p>
             </div>
-            <span className={`rounded-full border px-2.5 py-1 text-xs font-medium ${ORDER_STATUS_BADGE[r.status]}`}>
-              {ORDER_STATUS_LABEL[r.status]}
-            </span>
+            <Badge tone={ORDER_STATUS_BADGE[r.status]}>{ORDER_STATUS_LABEL[r.status]}</Badge>
           </Link>
         </li>
       ))}
@@ -48,10 +50,10 @@ export default async function StaffOrdersPage() {
   if (!session) redirect("/staff/login");
   if (!canViewOrders(session.role)) {
     return (
-      <main className="mx-auto max-w-2xl px-6 py-16">
-        <h1 className="text-xl font-semibold">Orders</h1>
-        <p className="mt-2 text-sm text-slate-600">Your role ({session.role}) does not have access to orders.</p>
-      </main>
+      <div>
+        <PageHeader title="Orders" />
+        <EmptyState title="No access" description={`Your role (${session.role}) does not have access to orders.`} />
+      </div>
     );
   }
 
@@ -75,24 +77,23 @@ export default async function StaffOrdersPage() {
   const resolved = rows.filter((r) => !ORDER_OPEN_STATUSES.includes(r.status));
 
   return (
-    <main className="mx-auto max-w-2xl px-6 py-10">
-      <div className="mb-8">
-        <h1 className="text-2xl font-semibold">Orders</h1>
-        <p className="text-sm text-slate-500">
-          {session.name}
-          {allowedDepartments ? ` · ${allowedDepartments.join(", ")}` : " · all departments"}
-        </p>
+    <div>
+      <PageHeader
+        title="Orders"
+        description={`${session.name}${allowedDepartments ? ` · ${allowedDepartments.join(", ")}` : " · all departments"}`}
+      />
+
+      <div className="space-y-8">
+        <section>
+          <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-amber-600">Open ({open.length})</h2>
+          <OrderList rows={open} empty="No open orders." />
+        </section>
+
+        <section>
+          <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-500">Resolved ({resolved.length})</h2>
+          <OrderList rows={resolved} empty="Nothing resolved yet." />
+        </section>
       </div>
-
-      <section className="mb-8">
-        <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-amber-600">Open ({open.length})</h2>
-        <OrderList rows={open} empty="No open orders." />
-      </section>
-
-      <section>
-        <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-500">Resolved ({resolved.length})</h2>
-        <OrderList rows={resolved} empty="Nothing resolved yet." />
-      </section>
-    </main>
+    </div>
   );
 }

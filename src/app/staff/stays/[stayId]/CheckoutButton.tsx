@@ -1,6 +1,9 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Button from "@/components/ui/Button";
+import Alert from "@/components/ui/Alert";
+
 export default function CheckoutButton({ stayId }: { stayId: string }) {
   const router = useRouter();
   const [confirming, setConfirming] = useState(false);
@@ -15,14 +18,14 @@ export default function CheckoutButton({ stayId }: { stayId: string }) {
     } catch { setError("Something went wrong. Please try again."); }
     finally { setLoading(false); setConfirming(false); }
   }
-  if (!confirming) return <button onClick={() => setConfirming(true)} className="rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-slate-800">Check out guest</button>;
+  if (!confirming) return <Button onClick={() => setConfirming(true)} variant="secondary">Check out guest</Button>;
   return (
     <div className="space-y-3">
       <p className="text-sm font-medium text-slate-700">Confirm checkout?</p>
-      {error ? <p className="text-sm text-red-700">{error}</p> : null}
+      {error ? <Alert tone="error">{error}</Alert> : null}
       <div className="flex gap-3">
-        <button onClick={doCheckout} disabled={loading} className="rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-slate-800 disabled:opacity-60">{loading ? "Checking out…" : "Yes, check out"}</button>
-        <button onClick={() => setConfirming(false)} disabled={loading} className="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-50 disabled:opacity-60">Cancel</button>
+        <Button onClick={doCheckout} disabled={loading} variant="secondary">{loading ? "Checking out…" : "Yes, check out"}</Button>
+        <Button onClick={() => setConfirming(false)} disabled={loading} variant="ghost">Cancel</Button>
       </div>
     </div>
   );

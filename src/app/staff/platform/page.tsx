@@ -5,6 +5,12 @@ import { getStaffSession, canAccessPlatform } from "@/lib/staff-session";
 import { HOTEL_STATUS_LABEL, HOTEL_STATUS_BADGE } from "@/lib/crm";
 import { TICKET_OPEN_STATUSES } from "@/lib/tickets";
 import { BILLING_QUERY_OPEN_STATUSES } from "@/lib/billing";
+import PageHeader from "@/components/ui/PageHeader";
+import Card from "@/components/ui/Card";
+import StatCard from "@/components/ui/StatCard";
+import Badge from "@/components/ui/Badge";
+import { buttonClasses } from "@/components/ui/Button";
+import { BuildingIcon, InboxIcon, LifeBuoyIcon } from "@/components/ui/Icon";
 
 export default async function PlatformDashboardPage() {
   const session = await getStaffSession();
@@ -28,56 +34,39 @@ export default async function PlatformDashboardPage() {
   const overdueFollowUps = overdueNoteFollowUps + overdueQueryFollowUps;
 
   return (
-    <main className="mx-auto max-w-3xl px-6 py-10">
-      <div className="mb-8">
-        <h1 className="text-2xl font-semibold">Platform CRM</h1>
-        <p className="text-sm text-slate-500">Loomstay's internal customer, billing, and support control centre.</p>
+    <div>
+      <PageHeader
+        eyebrow="Platform Admin"
+        title="Platform CRM"
+        description="Loomstay's internal customer, billing, and support control centre."
+      />
+
+      <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+        <StatCard label="Hotels" value={totalHotels} icon={<BuildingIcon />} />
+        <StatCard label="New tickets" value={newTicketCount} icon={<LifeBuoyIcon />} />
+        <StatCard label="Urgent tickets" value={urgentTicketCount} tone="red" icon={<LifeBuoyIcon />} />
+        <StatCard label="Billing tickets" value={billingTicketCount} tone="amber" icon={<LifeBuoyIcon />} />
+        <StatCard label="Waiting for hotel" value={waitingForHotelCount} tone="sky" icon={<InboxIcon />} />
+        <StatCard label="Overdue follow-ups" value={overdueFollowUps} tone="red" icon={<InboxIcon />} />
       </div>
 
-      <div className="mb-8 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-slate-200 bg-slate-200 sm:grid-cols-4">
-        <div className="bg-white p-4">
-          <dt className="text-xs font-medium uppercase tracking-wide text-slate-400">Hotels</dt>
-          <dd className="mt-1 text-lg font-semibold text-slate-800">{totalHotels}</dd>
-        </div>
-        <div className="bg-white p-4">
-          <dt className="text-xs font-medium uppercase tracking-wide text-slate-400">New tickets</dt>
-          <dd className="mt-1 text-lg font-semibold text-slate-800">{newTicketCount}</dd>
-        </div>
-        <div className="bg-white p-4">
-          <dt className="text-xs font-medium uppercase tracking-wide text-slate-400">Urgent tickets</dt>
-          <dd className="mt-1 text-lg font-semibold text-slate-800">{urgentTicketCount}</dd>
-        </div>
-        <div className="bg-white p-4">
-          <dt className="text-xs font-medium uppercase tracking-wide text-slate-400">Billing tickets</dt>
-          <dd className="mt-1 text-lg font-semibold text-slate-800">{billingTicketCount}</dd>
-        </div>
-        <div className="bg-white p-4">
-          <dt className="text-xs font-medium uppercase tracking-wide text-slate-400">Waiting for hotel</dt>
-          <dd className="mt-1 text-lg font-semibold text-slate-800">{waitingForHotelCount}</dd>
-        </div>
-        <div className="bg-white p-4">
-          <dt className="text-xs font-medium uppercase tracking-wide text-slate-400">Overdue follow-ups</dt>
-          <dd className="mt-1 text-lg font-semibold text-slate-800">{overdueFollowUps}</dd>
-        </div>
+      <div className="mb-6 flex flex-wrap gap-2">
+        <Link href="/staff/platform/hotels" className={buttonClasses("secondary", "sm")}>Hotels</Link>
+        <Link href="/staff/platform/tickets" className={buttonClasses("secondary", "sm")}>Support tickets</Link>
+        <Link href="/staff/platform/billing" className={buttonClasses("secondary", "sm")}>Billing overview</Link>
+        <Link href="/staff/platform/invoices" className={buttonClasses("secondary", "sm")}>Invoices</Link>
+        <Link href="/staff/platform/billing-queries" className={buttonClasses("secondary", "sm")}>Billing queries</Link>
       </div>
 
-      <div className="mb-8 flex flex-wrap gap-3 text-sm">
-        <Link href="/staff/platform/hotels" className="rounded-lg border border-slate-300 px-3 py-2 font-medium text-slate-600 hover:border-slate-400">Hotels</Link>
-        <Link href="/staff/platform/tickets" className="rounded-lg border border-slate-300 px-3 py-2 font-medium text-slate-600 hover:border-slate-400">Support tickets</Link>
-        <Link href="/staff/platform/billing" className="rounded-lg border border-slate-300 px-3 py-2 font-medium text-slate-600 hover:border-slate-400">Billing overview</Link>
-        <Link href="/staff/platform/invoices" className="rounded-lg border border-slate-300 px-3 py-2 font-medium text-slate-600 hover:border-slate-400">Invoices</Link>
-        <Link href="/staff/platform/billing-queries" className="rounded-lg border border-slate-300 px-3 py-2 font-medium text-slate-600 hover:border-slate-400">Billing queries</Link>
-      </div>
-
-      <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-500">Hotels by status</h2>
-      <div className="flex flex-wrap gap-2">
-        {hotelsByStatus.map((g) => (
-          <span key={g.status ?? "none"}
-            className={`inline-block rounded-full border px-3 py-1 text-sm font-medium ${g.status ? HOTEL_STATUS_BADGE[g.status] : "bg-slate-100 text-slate-500 border-slate-200"}`}>
-            {g.status ? HOTEL_STATUS_LABEL[g.status] : "No status"} · {g._count._all}
-          </span>
-        ))}
-      </div>
-    </main>
+      <Card title="Hotels by status">
+        <div className="flex flex-wrap gap-2">
+          {hotelsByStatus.map((g) => (
+            <Badge key={g.status ?? "none"} tone={g.status ? HOTEL_STATUS_BADGE[g.status] : "slate"} className="px-3 py-1 text-sm">
+              {g.status ? HOTEL_STATUS_LABEL[g.status] : "No status"} · {g._count._all}
+            </Badge>
+          ))}
+        </div>
+      </Card>
+    </div>
   );
 }

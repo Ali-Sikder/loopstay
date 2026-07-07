@@ -15,6 +15,10 @@ import {
   formatDateTime,
 } from "@/lib/requests";
 import { isRequestOpen, isOverdue, isDueSoon } from "@/lib/tasks";
+import PageHeader from "@/components/ui/PageHeader";
+import Badge from "@/components/ui/Badge";
+import EmptyState from "@/components/ui/EmptyState";
+import { InboxIcon } from "@/components/ui/Icon";
 
 type Row = {
   id: string;
@@ -31,7 +35,7 @@ type Row = {
 
 function RequestList({ rows, empty }: { rows: Row[]; empty: string }) {
   if (rows.length === 0) {
-    return <p className="rounded-xl border border-dashed border-slate-200 bg-white p-4 text-sm text-slate-400">{empty}</p>;
+    return <EmptyState icon={<InboxIcon />} title={empty} />;
   }
   return (
     <ul className="space-y-2">
@@ -43,14 +47,12 @@ function RequestList({ rows, empty }: { rows: Row[]; empty: string }) {
           >
             <div>
               <div className="flex items-center gap-2">
-                <span className={`rounded-full border px-2 py-0.5 text-xs font-medium ${PRIORITY_BADGE[r.priority]}`}>
-                  {PRIORITY_LABEL[r.priority]}
-                </span>
+                <Badge tone={PRIORITY_BADGE[r.priority]}>{PRIORITY_LABEL[r.priority]}</Badge>
                 <span className="font-medium">{TYPE_LABEL[r.type]}</span>
                 {r.overdue ? (
-                  <span className="rounded-full border border-red-200 bg-red-50 px-2 py-0.5 text-xs font-medium text-red-700">Overdue</span>
+                  <Badge tone="red">Overdue</Badge>
                 ) : r.dueSoon ? (
-                  <span className="rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-700">Due soon</span>
+                  <Badge tone="amber">Due soon</Badge>
                 ) : null}
               </div>
               <p className="mt-1 text-sm text-slate-500">
@@ -58,9 +60,7 @@ function RequestList({ rows, empty }: { rows: Row[]; empty: string }) {
                 {r.assignedToName ? ` · Assigned: ${r.assignedToName}` : ""}
               </p>
             </div>
-            <span className={`rounded-full border px-2.5 py-1 text-xs font-medium ${STATUS_BADGE[r.status]}`}>
-              {STATUS_LABEL[r.status]}
-            </span>
+            <Badge tone={STATUS_BADGE[r.status]}>{STATUS_LABEL[r.status]}</Badge>
           </Link>
         </li>
       ))}
@@ -73,12 +73,10 @@ export default async function StaffRequestsPage() {
   if (!session) redirect("/staff/login");
   if (!canViewRequests(session.role)) {
     return (
-      <main className="mx-auto max-w-2xl px-6 py-16">
-        <h1 className="text-xl font-semibold">Requests</h1>
-        <p className="mt-2 text-sm text-slate-600">
-          Your role ({session.role}) does not have access to requests.
-        </p>
-      </main>
+      <div>
+        <PageHeader title="Requests" />
+        <EmptyState title="No access" description={`Your role (${session.role}) does not have access to requests.`} />
+      </div>
     );
   }
 
@@ -112,24 +110,23 @@ export default async function StaffRequestsPage() {
   const resolved = rows.filter((r) => r.status === "COMPLETED" || r.status === "CLOSED");
 
   return (
-    <main className="mx-auto max-w-2xl px-6 py-10">
-      <div className="mb-8">
-        <h1 className="text-2xl font-semibold">Requests</h1>
-        <p className="text-sm text-slate-500">
-          {session.name}
-          {allowedTypes ? ` · ${allowedTypes.map((t) => TYPE_LABEL[t]).join(", ")}` : " · all departments"}
-        </p>
+    <div>
+      <PageHeader
+        title="Requests"
+        description={`${session.name}${allowedTypes ? ` · ${allowedTypes.map((t) => TYPE_LABEL[t]).join(", ")}` : " · all departments"}`}
+      />
+
+      <div className="space-y-8">
+        <section>
+          <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-amber-600">Open ({open.length})</h2>
+          <RequestList rows={open} empty="No open requests." />
+        </section>
+
+        <section>
+          <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-500">Resolved ({resolved.length})</h2>
+          <RequestList rows={resolved} empty="Nothing resolved yet." />
+        </section>
       </div>
-
-      <section className="mb-8">
-        <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-amber-600">Open ({open.length})</h2>
-        <RequestList rows={open} empty="No open requests." />
-      </section>
-
-      <section>
-        <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-500">Resolved ({resolved.length})</h2>
-        <RequestList rows={resolved} empty="Nothing resolved yet." />
-      </section>
-    </main>
+    </div>
   );
 }

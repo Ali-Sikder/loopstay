@@ -40,7 +40,7 @@ export default async function PortalPage({ params }: { params: { hotelSlug: stri
   ].filter((i) => i.value);
 
   return (
-    <main className="mx-auto min-h-screen max-w-md px-5 py-8"
+    <main className="mx-auto min-h-screen max-w-md px-4 py-8 sm:px-5"
       style={{
         ["--brand-color" as string]: hotel?.brandColor ?? "#0f766e",
         ["--brand-secondary-color" as string]: hotel?.secondaryColor ?? "#f59e0b",

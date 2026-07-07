@@ -22,6 +22,9 @@ import {
   toDatetimeLocalValue,
   DEPARTMENT_LABEL,
 } from "@/lib/tasks";
+import PageHeader from "@/components/ui/PageHeader";
+import Card from "@/components/ui/Card";
+import Badge from "@/components/ui/Badge";
 import StaffRequestPanel from "./StaffRequestPanel";
 import AssignmentPanel from "@/app/staff/AssignmentPanel";
 
@@ -33,13 +36,7 @@ export default async function StaffRequestDetail({
   const session = await getStaffSession();
   if (!session) redirect("/staff/login");
   if (!canViewRequests(session.role)) {
-    return (
-      <main className="mx-auto max-w-2xl px-6 py-16">
-        <p className="text-sm text-slate-600">
-          Your role ({session.role}) does not have access to requests.
-        </p>
-      </main>
-    );
+    return <div><p className="text-sm text-slate-600">Your role ({session.role}) does not have access to requests.</p></div>;
   }
 
   const request = await prisma.guestRequest.findFirst({
@@ -53,13 +50,7 @@ export default async function StaffRequestDetail({
   });
   if (!request) notFound();
   if (!canActOnRequest(session.role, request.type)) {
-    return (
-      <main className="mx-auto max-w-2xl px-6 py-16">
-        <p className="text-sm text-slate-600">
-          This request is handled by another department.
-        </p>
-      </main>
-    );
+    return <div><p className="text-sm text-slate-600">This request is handled by another department.</p></div>;
   }
 
   const open = isRequestOpen(request.status);
@@ -84,46 +75,34 @@ export default async function StaffRequestDetail({
   ];
 
   return (
-    <main className="mx-auto max-w-2xl px-6 py-10">
-      <Link href="/staff/requests" className="text-sm text-brand hover:underline">
-        ← Back to requests
-      </Link>
-
-      <div className="mt-4 flex items-start justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold">{TYPE_LABEL[request.type]}</h1>
-          <div className="mt-1 flex items-center gap-2">
-            <span className={`rounded-full border px-2 py-0.5 text-xs font-medium ${PRIORITY_BADGE[request.priority]}`}>
-              {PRIORITY_LABEL[request.priority]}
-            </span>
-            <Link href={`/staff/stays/${request.stayId}`} className="text-sm text-brand hover:underline">
-              View stay
-            </Link>
+    <div>
+      <PageHeader
+        title={TYPE_LABEL[request.type]}
+        back={{ href: "/staff/requests", label: "Requests" }}
+        action={
+          <div className="flex flex-col items-end gap-1">
+            <Badge tone={STATUS_BADGE[request.status]}>{STATUS_LABEL[request.status]}</Badge>
+            {overdue ? <Badge tone="red">Overdue</Badge> : dueSoon ? <Badge tone="amber">Due soon</Badge> : null}
           </div>
-        </div>
-        <div className="flex flex-col items-end gap-1">
-          <span className={`rounded-full border px-2.5 py-1 text-xs font-medium ${STATUS_BADGE[request.status]}`}>
-            {STATUS_LABEL[request.status]}
-          </span>
-          {overdue ? (
-            <span className="rounded-full border border-red-200 bg-red-50 px-2 py-0.5 text-xs font-medium text-red-700">Overdue</span>
-          ) : dueSoon ? (
-            <span className="rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-700">Due soon</span>
-          ) : null}
-        </div>
+        }
+      />
+      <div className="-mt-4 mb-6 flex items-center gap-2">
+        <Badge tone={PRIORITY_BADGE[request.priority]}>{PRIORITY_LABEL[request.priority]}</Badge>
+        <Link href={`/staff/stays/${request.stayId}`} className="text-sm text-brand hover:underline">View stay</Link>
       </div>
 
-      <dl className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-slate-200 bg-slate-200 sm:grid-cols-4">
-        {reportItems.map((item) => (
-          <div key={item.label} className="bg-white p-4">
-            <dt className="text-xs font-medium uppercase tracking-wide text-slate-400">{item.label}</dt>
-            <dd className="mt-1 text-sm text-slate-800">{item.value}</dd>
-          </div>
-        ))}
-      </dl>
+      <Card bodyClassName="p-0" className="mb-6">
+        <dl className="grid grid-cols-2 gap-px overflow-hidden bg-slate-100 sm:grid-cols-4">
+          {reportItems.map((item) => (
+            <div key={item.label} className="bg-white p-4">
+              <dt className="text-xs font-medium uppercase tracking-wide text-slate-400">{item.label}</dt>
+              <dd className="mt-1 text-sm text-slate-800">{item.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </Card>
 
-      <section className="mt-6">
-        <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-500">Conversation</h2>
+      <Card title="Conversation" className="mb-6">
         <div className="space-y-3">
           {request.messages.map((m) => {
             const fromGuest = m.author === "GUEST";
@@ -152,8 +131,9 @@ export default async function StaffRequestDetail({
               </div>
             );
           })}
+          {request.messages.length === 0 ? <p className="text-sm text-slate-400">No messages yet.</p> : null}
         </div>
-      </section>
+      </Card>
 
       <StaffRequestPanel
         requestId={request.id}
@@ -170,6 +150,6 @@ export default async function StaffRequestDetail({
           dueAtValue={request.dueAt ? toDatetimeLocalValue(request.dueAt) : ""}
         />
       ) : null}
-    </main>
+    </div>
   );
 }

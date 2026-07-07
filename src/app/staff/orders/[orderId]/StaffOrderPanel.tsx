@@ -3,6 +3,10 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ORDER_STATUSES, ORDER_STATUS_LABEL } from "@/lib/orders";
+import Card from "@/components/ui/Card";
+import FormField, { inputClass } from "@/components/ui/FormField";
+import Button from "@/components/ui/Button";
+import Alert from "@/components/ui/Alert";
 
 export default function StaffOrderPanel({ orderId, status }: { orderId: string; status: string }) {
   const router = useRouter();
@@ -37,75 +41,70 @@ export default function StaffOrderPanel({ orderId, status }: { orderId: string; 
   }
 
   return (
-    <section className="mt-8 space-y-6 rounded-xl border border-slate-200 bg-white p-5">
-      {error ? <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p> : null}
+    <Card>
+      <div className="space-y-6">
+        {error ? <Alert tone="error">{error}</Alert> : null}
 
-      <div>
-        <h3 className="text-sm font-semibold text-slate-700">Reply to guest</h3>
-        <textarea
-          value={reply}
-          onChange={(e) => setReply(e.target.value)}
-          rows={2}
-          placeholder="Visible to the guest…"
-          className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-brand focus:ring-1 focus:ring-brand"
-        />
-        <button
-          onClick={async () => {
-            if (!reply.trim()) return;
-            if (await post(`/api/staff/orders/${orderId}/reply`, { message: reply }, "reply")) setReply("");
-          }}
-          disabled={busy === "reply"}
-          className="mt-2 rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-60"
-        >
-          {busy === "reply" ? "Sending…" : "Send reply"}
-        </button>
-      </div>
-
-      <div>
-        <h3 className="text-sm font-semibold text-slate-700">Internal note</h3>
-        <textarea
-          value={note}
-          onChange={(e) => setNote(e.target.value)}
-          rows={2}
-          placeholder="Staff-only — not shown to the guest…"
-          className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-brand focus:ring-1 focus:ring-brand"
-        />
-        <button
-          onClick={async () => {
-            if (!note.trim()) return;
-            if (await post(`/api/staff/orders/${orderId}/note`, { message: note }, "note")) setNote("");
-          }}
-          disabled={busy === "note"}
-          className="mt-2 rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:opacity-60"
-        >
-          {busy === "note" ? "Saving…" : "Add note"}
-        </button>
-      </div>
-
-      <div>
-        <h3 className="text-sm font-semibold text-slate-700">Update status</h3>
-        <div className="mt-2 flex flex-wrap items-end gap-3">
-          <div>
-            <label className="block text-xs font-medium text-slate-500">Status</label>
-            <select
-              value={newStatus}
-              onChange={(e) => setNewStatus(e.target.value)}
-              className="mt-1 rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-brand focus:ring-1 focus:ring-brand"
-            >
-              {ORDER_STATUSES.map((s) => (
-                <option key={s} value={s}>{ORDER_STATUS_LABEL[s]}</option>
-              ))}
-            </select>
-          </div>
-          <button
-            onClick={() => post(`/api/staff/orders/${orderId}/status`, { status: newStatus }, "status")}
-            disabled={busy === "status"}
-            className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-slate-800 disabled:opacity-60"
+        <div>
+          <h3 className="text-sm font-semibold text-slate-700">Reply to guest</h3>
+          <textarea
+            value={reply}
+            onChange={(e) => setReply(e.target.value)}
+            rows={2}
+            placeholder="Visible to the guest…"
+            className={`mt-2 ${inputClass}`}
+          />
+          <Button
+            onClick={async () => {
+              if (!reply.trim()) return;
+              if (await post(`/api/staff/orders/${orderId}/reply`, { message: reply }, "reply")) setReply("");
+            }}
+            disabled={busy === "reply"}
+            className="mt-2"
           >
-            {busy === "status" ? "Updating…" : "Update"}
-          </button>
+            {busy === "reply" ? "Sending…" : "Send reply"}
+          </Button>
+        </div>
+
+        <div>
+          <h3 className="text-sm font-semibold text-slate-700">Internal note</h3>
+          <textarea
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            rows={2}
+            placeholder="Staff-only — not shown to the guest…"
+            className={`mt-2 ${inputClass}`}
+          />
+          <Button
+            variant="secondary"
+            onClick={async () => {
+              if (!note.trim()) return;
+              if (await post(`/api/staff/orders/${orderId}/note`, { message: note }, "note")) setNote("");
+            }}
+            disabled={busy === "note"}
+            className="mt-2"
+          >
+            {busy === "note" ? "Saving…" : "Add note"}
+          </Button>
+        </div>
+
+        <div>
+          <h3 className="text-sm font-semibold text-slate-700">Update status</h3>
+          <div className="mt-2 flex flex-wrap items-end gap-3">
+            <FormField label="Status">
+              <select value={newStatus} onChange={(e) => setNewStatus(e.target.value)} className={inputClass}>
+                {ORDER_STATUSES.map((s) => <option key={s} value={s}>{ORDER_STATUS_LABEL[s]}</option>)}
+              </select>
+            </FormField>
+            <Button
+              onClick={() => post(`/api/staff/orders/${orderId}/status`, { status: newStatus }, "status")}
+              disabled={busy === "status"}
+            >
+              {busy === "status" ? "Updating…" : "Update"}
+            </Button>
+          </div>
         </div>
       </div>
-    </section>
+    </Card>
   );
 }

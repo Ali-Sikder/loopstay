@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { buttonClasses } from "@/components/ui/Button";
 
 export default function StaffRowActions({ hotelId, staffId, active, isSelf }: { hotelId: string; staffId: string; active: boolean; isSelf: boolean }) {
   const router = useRouter();
@@ -37,11 +38,11 @@ export default function StaffRowActions({ hotelId, staffId, active, isSelf }: { 
     <div>
       <div className="flex items-center gap-2">
         <button type="button" disabled={busy || isSelf} onClick={() => act(active ? "deactivate" : "activate")}
-          className="rounded-md border border-slate-300 px-2 py-1 text-xs font-medium text-slate-600 hover:border-slate-400 disabled:opacity-50">
+          className={buttonClasses("secondary", "sm")}>
           {active ? "Deactivate" : "Activate"}
         </button>
         <button type="button" disabled={busy} onClick={() => act("reset_password")}
-          className="rounded-md border border-slate-300 px-2 py-1 text-xs font-medium text-slate-600 hover:border-slate-400 disabled:opacity-50">
+          className={buttonClasses("secondary", "sm")}>
           Reset password
         </button>
       </div>

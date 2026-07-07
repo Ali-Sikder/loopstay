@@ -2,6 +2,9 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { inputClass } from "@/components/ui/FormField";
+import Button from "@/components/ui/Button";
+import Alert from "@/components/ui/Alert";
 
 export default function GuestOrderReplyForm({ orderId }: { orderId: string }) {
   const router = useRouter();
@@ -41,16 +44,10 @@ export default function GuestOrderReplyForm({ orderId }: { orderId: string }) {
         required
         rows={2}
         placeholder="Add a message…"
-        className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-brand focus:ring-1 focus:ring-brand"
+        className={inputClass}
       />
-      {error ? <p className="text-sm text-red-700">{error}</p> : null}
-      <button
-        type="submit"
-        disabled={loading}
-        className="w-full rounded-lg bg-brand px-4 py-2.5 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-60"
-      >
-        {loading ? "Sending…" : "Send"}
-      </button>
+      {error ? <Alert tone="error">{error}</Alert> : null}
+      <Button type="submit" disabled={loading} className="w-full">{loading ? "Sending…" : "Send"}</Button>
     </form>
   );
 }

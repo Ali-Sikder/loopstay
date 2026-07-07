@@ -1,0 +1,29 @@
+import type { ReactNode } from "react";
+
+export function Table({ children }: { children: ReactNode }) {
+  return (
+    <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+      <table className="w-full min-w-[480px] text-left text-sm">{children}</table>
+    </div>
+  );
+}
+
+export function Thead({ children }: { children: ReactNode }) {
+  return <thead className="bg-slate-50 text-xs font-medium uppercase tracking-wide text-slate-500">{children}</thead>;
+}
+
+export function Tbody({ children }: { children: ReactNode }) {
+  return <tbody className="divide-y divide-slate-100">{children}</tbody>;
+}
+
+export function Tr({ children, className = "" }: { children: ReactNode; className?: string }) {
+  return <tr className={`hover:bg-slate-50 ${className}`}>{children}</tr>;
+}
+
+export function Th({ children, className = "" }: { children: ReactNode; className?: string }) {
+  return <th className={`px-4 py-3 ${className}`}>{children}</th>;
+}
+
+export function Td({ children, className = "" }: { children: ReactNode; className?: string }) {
+  return <td className={`px-4 py-3 ${className}`}>{children}</td>;
+}

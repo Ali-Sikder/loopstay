@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { getStaffSession, canEditContent } from "@/lib/staff-session";
+import PageHeader from "@/components/ui/PageHeader";
 import NewMenuItemForm from "./NewMenuItemForm";
 
 export default async function NewMenuItemPage() {
@@ -8,12 +9,13 @@ export default async function NewMenuItemPage() {
   if (!canEditContent(session.role)) redirect("/staff/menu");
 
   return (
-    <main className="mx-auto max-w-xl px-6 py-10">
-      <div className="mb-8">
-        <h1 className="text-2xl font-semibold">New menu item</h1>
-        <p className="text-sm text-slate-500">Add a room service, minibar, or amenity item guests can order.</p>
-      </div>
+    <div className="max-w-xl">
+      <PageHeader
+        title="New menu item"
+        description="Add a room service, minibar, or amenity item guests can order."
+        back={{ href: "/staff/menu", label: "Menu" }}
+      />
       <NewMenuItemForm />
-    </main>
+    </div>
   );
 }

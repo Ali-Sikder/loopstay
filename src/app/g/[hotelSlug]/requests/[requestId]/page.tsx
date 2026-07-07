@@ -10,6 +10,7 @@ import {
   PRIORITY_BADGE,
   formatDateTime,
 } from "@/lib/requests";
+import Badge from "@/components/ui/Badge";
 import GuestReplyForm from "./GuestReplyForm";
 
 export default async function GuestRequestThread({
@@ -34,21 +35,17 @@ export default async function GuestRequestThread({
   const closed = request.status === "COMPLETED" || request.status === "CLOSED";
 
   return (
-    <main className="mx-auto min-h-screen max-w-md px-5 py-8">
+    <main className="mx-auto min-h-screen max-w-md px-4 py-8 sm:px-5">
       <Link href={`/g/${params.hotelSlug}/requests`} className="text-sm text-brand hover:underline">
         ← All requests
       </Link>
 
       <div className="mt-3 flex items-center justify-between">
         <h1 className="text-xl font-semibold">{TYPE_LABEL[request.type]}</h1>
-        <span className={`rounded-full border px-2 py-0.5 text-xs font-medium ${STATUS_BADGE[request.status]}`}>
-          {STATUS_LABEL[request.status]}
-        </span>
+        <Badge tone={STATUS_BADGE[request.status]}>{STATUS_LABEL[request.status]}</Badge>
       </div>
       <div className="mt-1 flex items-center gap-2 text-xs text-slate-400">
-        <span className={`rounded-full border px-1.5 py-0.5 font-medium ${PRIORITY_BADGE[request.priority]}`}>
-          {PRIORITY_LABEL[request.priority]}
-        </span>
+        <Badge tone={PRIORITY_BADGE[request.priority]}>{PRIORITY_LABEL[request.priority]}</Badge>
         <span>{formatDateTime(request.createdAt)}</span>
       </div>
 

@@ -3,6 +3,10 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { CRM_NOTE_TYPES, CRM_NOTE_TYPE_LABEL } from "@/lib/crm";
+import Card from "@/components/ui/Card";
+import { inputClass } from "@/components/ui/FormField";
+import Button from "@/components/ui/Button";
+import Alert from "@/components/ui/Alert";
 
 export default function NewNoteForm({ hotelId }: { hotelId: string }) {
   const router = useRouter();
@@ -38,22 +42,18 @@ export default function NewNoteForm({ hotelId }: { hotelId: string }) {
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-3 rounded-xl border border-slate-200 bg-white p-5">
-      {error ? <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p> : null}
-      <textarea required value={body} onChange={(e) => setBody(e.target.value)} rows={3} placeholder="Note…"
-        className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-brand focus:ring-1 focus:ring-brand" />
-      <div className="flex gap-3">
-        <select value={noteType} onChange={(e) => setNoteType(e.target.value)}
-          className="w-1/2 rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-brand focus:ring-1 focus:ring-brand">
-          {CRM_NOTE_TYPES.map((t) => <option key={t} value={t}>{CRM_NOTE_TYPE_LABEL[t]}</option>)}
-        </select>
-        <input type="date" value={followUpAt} onChange={(e) => setFollowUpAt(e.target.value)}
-          className="w-1/2 rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-brand focus:ring-1 focus:ring-brand" />
-      </div>
-      <button type="submit" disabled={saving}
-        className="rounded-lg bg-brand px-4 py-2.5 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-60">
-        {saving ? "Adding…" : "Add note"}
-      </button>
-    </form>
+    <Card>
+      <form onSubmit={onSubmit} className="space-y-3">
+        {error ? <Alert tone="error">{error}</Alert> : null}
+        <textarea required value={body} onChange={(e) => setBody(e.target.value)} rows={3} placeholder="Note…" className={inputClass} />
+        <div className="flex flex-col gap-3 sm:flex-row">
+          <select value={noteType} onChange={(e) => setNoteType(e.target.value)} className={`sm:w-1/2 ${inputClass}`}>
+            {CRM_NOTE_TYPES.map((t) => <option key={t} value={t}>{CRM_NOTE_TYPE_LABEL[t]}</option>)}
+          </select>
+          <input type="date" value={followUpAt} onChange={(e) => setFollowUpAt(e.target.value)} className={`sm:w-1/2 ${inputClass}`} />
+        </div>
+        <Button type="submit" disabled={saving}>{saving ? "Adding…" : "Add note"}</Button>
+      </form>
+    </Card>
   );
 }

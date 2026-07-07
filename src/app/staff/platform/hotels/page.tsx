@@ -3,6 +3,10 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getStaffSession, canAccessPlatform } from "@/lib/staff-session";
 import { HOTEL_STATUS_LABEL, HOTEL_STATUS_BADGE, ACCOUNT_HEALTH_LABEL, ACCOUNT_HEALTH_BADGE } from "@/lib/crm";
+import PageHeader from "@/components/ui/PageHeader";
+import Badge from "@/components/ui/Badge";
+import { buttonClasses } from "@/components/ui/Button";
+import { Table, Thead, Tbody, Tr, Th, Td } from "@/components/ui/Table";
 
 export default async function PlatformHotelsPage() {
   const session = await getStaffSession();
@@ -18,61 +22,47 @@ export default async function PlatformHotelsPage() {
   });
 
   return (
-    <main className="mx-auto max-w-4xl px-6 py-10">
-      <div className="mb-8 flex items-start justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold">Hotels</h1>
-          <p className="text-sm text-slate-500">All hotel customers on the platform.</p>
-        </div>
-        <Link href="/staff/platform/hotels/new"
-          className="whitespace-nowrap rounded-lg bg-brand px-4 py-2.5 text-sm font-medium text-white transition hover:opacity-90">
-          + New hotel
-        </Link>
-      </div>
+    <div>
+      <PageHeader
+        eyebrow="Platform Admin"
+        title="Hotels"
+        description="All hotel customers on the platform."
+        action={<Link href="/staff/platform/hotels/new" className={buttonClasses("primary")}>+ New hotel</Link>}
+      />
 
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
-        <table className="w-full text-left text-sm">
-          <thead className="bg-slate-50 text-xs font-medium uppercase tracking-wide text-slate-500">
-            <tr>
-              <th className="px-4 py-3">Hotel</th>
-              <th className="px-4 py-3">Status</th>
-              <th className="px-4 py-3">Health</th>
-              <th className="px-4 py-3">Plan</th>
-              <th className="px-4 py-3">Rooms</th>
-              <th className="px-4 py-3">Staff</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-100">
-            {hotels.map((h) => (
-              <tr key={h.id} className="hover:bg-slate-50">
-                <td className="px-4 py-3">
-                  <Link href={`/staff/platform/hotels/${h.id}`} className="font-medium text-brand hover:underline">
-                    {h.name}
-                  </Link>
-                  <p className="text-xs text-slate-400">/g/{h.slug}</p>
-                </td>
-                <td className="px-4 py-3">
-                  {h.status ? (
-                    <span className={`inline-block rounded-full border px-2 py-0.5 text-xs font-medium ${HOTEL_STATUS_BADGE[h.status]}`}>
-                      {HOTEL_STATUS_LABEL[h.status]}
-                    </span>
-                  ) : <span className="text-slate-400">—</span>}
-                </td>
-                <td className="px-4 py-3">
-                  {h.accountHealth ? (
-                    <span className={`inline-block rounded-full border px-2 py-0.5 text-xs font-medium ${ACCOUNT_HEALTH_BADGE[h.accountHealth]}`}>
-                      {ACCOUNT_HEALTH_LABEL[h.accountHealth]}
-                    </span>
-                  ) : <span className="text-slate-400">—</span>}
-                </td>
-                <td className="px-4 py-3 text-slate-600">{h.subscription?.planName || "—"}</td>
-                <td className="px-4 py-3 text-slate-600">{h._count.rooms}</td>
-                <td className="px-4 py-3 text-slate-600">{h._count.staff}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </main>
+      <Table>
+        <Thead>
+          <tr>
+            <Th>Hotel</Th>
+            <Th>Status</Th>
+            <Th>Health</Th>
+            <Th>Plan</Th>
+            <Th>Rooms</Th>
+            <Th>Staff</Th>
+          </tr>
+        </Thead>
+        <Tbody>
+          {hotels.map((h) => (
+            <Tr key={h.id}>
+              <Td>
+                <Link href={`/staff/platform/hotels/${h.id}`} className="font-medium text-brand hover:underline">
+                  {h.name}
+                </Link>
+                <p className="text-xs text-slate-400">/g/{h.slug}</p>
+              </Td>
+              <Td>
+                {h.status ? <Badge tone={HOTEL_STATUS_BADGE[h.status]}>{HOTEL_STATUS_LABEL[h.status]}</Badge> : <span className="text-slate-400">—</span>}
+              </Td>
+              <Td>
+                {h.accountHealth ? <Badge tone={ACCOUNT_HEALTH_BADGE[h.accountHealth]}>{ACCOUNT_HEALTH_LABEL[h.accountHealth]}</Badge> : <span className="text-slate-400">—</span>}
+              </Td>
+              <Td className="text-slate-600">{h.subscription?.planName || "—"}</Td>
+              <Td className="text-slate-600">{h._count.rooms}</Td>
+              <Td className="text-slate-600">{h._count.staff}</Td>
+            </Tr>
+          ))}
+        </Tbody>
+      </Table>
+    </div>
   );
 }

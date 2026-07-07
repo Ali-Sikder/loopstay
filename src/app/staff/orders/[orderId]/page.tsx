@@ -5,17 +5,16 @@ import { getStaffSession, canViewOrders, canActOnOrder } from "@/lib/staff-sessi
 import { ORDER_STATUS_LABEL, ORDER_STATUS_BADGE, PAYMENT_METHOD_LABEL } from "@/lib/orders";
 import { formatCurrency } from "@/lib/billing";
 import { formatDateTime } from "@/lib/requests";
+import PageHeader from "@/components/ui/PageHeader";
+import Card from "@/components/ui/Card";
+import Badge from "@/components/ui/Badge";
 import StaffOrderPanel from "./StaffOrderPanel";
 
 export default async function StaffOrderDetail({ params }: { params: { orderId: string } }) {
   const session = await getStaffSession();
   if (!session) redirect("/staff/login");
   if (!canViewOrders(session.role)) {
-    return (
-      <main className="mx-auto max-w-2xl px-6 py-16">
-        <p className="text-sm text-slate-600">Your role ({session.role}) does not have access to orders.</p>
-      </main>
-    );
+    return <div><p className="text-sm text-slate-600">Your role ({session.role}) does not have access to orders.</p></div>;
   }
 
   const order = await prisma.guestOrder.findFirst({
@@ -29,11 +28,7 @@ export default async function StaffOrderDetail({ params }: { params: { orderId: 
   });
   if (!order) notFound();
   if (!canActOnOrder(session.role, order.lines.map((l) => l.department))) {
-    return (
-      <main className="mx-auto max-w-2xl px-6 py-16">
-        <p className="text-sm text-slate-600">This order is handled by another department.</p>
-      </main>
-    );
+    return <div><p className="text-sm text-slate-600">This order is handled by another department.</p></div>;
   }
 
   const reportItems = [
@@ -46,47 +41,44 @@ export default async function StaffOrderDetail({ params }: { params: { orderId: 
   ];
 
   return (
-    <main className="mx-auto max-w-2xl px-6 py-10">
-      <Link href="/staff/orders" className="text-sm text-brand hover:underline">← Back to orders</Link>
-
-      <div className="mt-4 flex items-start justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold">Order</h1>
-          <Link href={`/staff/stays/${order.stayId}`} className="text-sm text-brand hover:underline">View stay</Link>
-        </div>
-        <span className={`rounded-full border px-2.5 py-1 text-xs font-medium ${ORDER_STATUS_BADGE[order.status]}`}>
-          {ORDER_STATUS_LABEL[order.status]}
-        </span>
+    <div>
+      <PageHeader
+        title="Order"
+        back={{ href: "/staff/orders", label: "Orders" }}
+        action={<Badge tone={ORDER_STATUS_BADGE[order.status]}>{ORDER_STATUS_LABEL[order.status]}</Badge>}
+      />
+      <div className="-mt-4 mb-6">
+        <Link href={`/staff/stays/${order.stayId}`} className="text-sm text-brand hover:underline">View stay</Link>
       </div>
 
-      <dl className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-slate-200 bg-slate-200 sm:grid-cols-3">
-        {reportItems.map((item) => (
-          <div key={item.label} className="bg-white p-4">
-            <dt className="text-xs font-medium uppercase tracking-wide text-slate-400">{item.label}</dt>
-            <dd className="mt-1 text-sm text-slate-800">{item.value}</dd>
-          </div>
-        ))}
-      </dl>
+      <Card bodyClassName="p-0" className="mb-6">
+        <dl className="grid grid-cols-2 gap-px overflow-hidden bg-slate-100 sm:grid-cols-3">
+          {reportItems.map((item) => (
+            <div key={item.label} className="bg-white p-4">
+              <dt className="text-xs font-medium uppercase tracking-wide text-slate-400">{item.label}</dt>
+              <dd className="mt-1 text-sm text-slate-800">{item.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </Card>
 
-      <section className="mt-6">
-        <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-500">Items</h2>
-        <ul className="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200 bg-white">
+      <Card title="Items" className="mb-6" bodyClassName="p-0">
+        <ul className="divide-y divide-slate-100">
           {order.lines.map((line) => (
-            <li key={line.id} className="flex items-center justify-between px-4 py-3 text-sm">
+            <li key={line.id} className="flex items-center justify-between px-5 py-3 text-sm">
               <span>{line.itemName} ×{line.quantity}</span>
               <span className="text-slate-500">{formatCurrency(line.lineTotal, line.currency)}</span>
             </li>
           ))}
         </ul>
         {order.instructions ? (
-          <p className="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-sm text-amber-900">
+          <p className="border-t border-slate-100 px-5 py-3 text-sm text-amber-900 bg-amber-50">
             <span className="font-medium">Special instructions:</span> {order.instructions}
           </p>
         ) : null}
-      </section>
+      </Card>
 
-      <section className="mt-6">
-        <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-500">Conversation</h2>
+      <Card title="Conversation" className="mb-6">
         <div className="space-y-3">
           {order.messages.map((m) => {
             const fromGuest = m.author === "GUEST";
@@ -111,9 +103,9 @@ export default async function StaffOrderDetail({ params }: { params: { orderId: 
           })}
           {order.messages.length === 0 ? <p className="text-sm text-slate-400">No messages yet.</p> : null}
         </div>
-      </section>
+      </Card>
 
       <StaffOrderPanel orderId={order.id} status={order.status} />
-    </main>
+    </div>
   );
 }

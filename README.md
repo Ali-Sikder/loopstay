@@ -1,4 +1,4 @@
-# Loomstay — Stages 1–12
+# Loomstay — Stages 1–13
 
 Branded digital concierge and hotel operations portal.
 
@@ -272,6 +272,50 @@ Branded digital concierge and hotel operations portal.
   processing UI was added under `/staff/platform/**` — orders are only
   ever reachable through `/staff/orders`, scoped by the signed-in staff
   member's own hotel, same as every other Stage 1–9 staff page.
+
+## Stage 13 — what's new
+
+Pure UI/UX and design-system polish — **no new business features, no
+schema change, no changed permissions, no changed API behavior.** Every
+`fetch()` call, role check, and `session.hotelId` scope from Stages 1–12 is
+untouched; only markup/styling changed.
+
+- **Shared component library** (`src/components/ui/`) — `Button`, `Badge`,
+  `Card`, `StatCard`, `PageHeader`, `EmptyState`, `Alert`, `FormField`,
+  `Table`, `Tabs`, `Icon` (hand-written inline SVGs, no new dependency),
+  `BreadcrumbBack`. Every hand-typed `rounded-lg bg-brand px-4 py-2.5...`
+  button, `rounded-full border px-2 py-0.5...` badge, and
+  `rounded-xl border border-slate-200 bg-white p-5` card across the app now
+  goes through one of these instead of being copy-pasted per file. The
+  existing `*_BADGE`/`*_LABEL` maps in `src/lib/*.ts` are unchanged — they
+  still decide *which* tone/label to use; `Badge` only renders it.
+- **Staff app shell** — `AppShell` + `Sidebar` + `TopBar` replace the old
+  single-row `StaffNav` (deleted). Sidebar is grouped (Operations, Guest
+  Experience, Content, Commerce, Support, and a visually separate Platform
+  Admin section), highlights the active page via `usePathname()`, and
+  collapses to a slide-over behind a hamburger button on mobile. All
+  existing `can*`/`show*` role gates from `staff-session.ts` are read, not
+  changed — pure/permission functions were extracted into
+  `src/lib/permissions.ts` so client components (like `Sidebar`) can import
+  them without pulling in `next/headers` from the same file.
+- **Dashboard, Platform CRM, and every staff module page**
+  (`stays`, `requests`, `feedback`, `tasks`, `content`, `guide`, `menu`,
+  `orders`, `support`, `checkin`) — consistent `PageHeader`/`Card`/`Table`/
+  `Badge`/`EmptyState`/`FormField`/`Button` treatment, one shared max-width
+  from `AppShell` instead of a different `max-w-*` hand-picked per page.
+  The Platform CRM hotel-detail page gained tabs (Overview / Subscription /
+  Limits / Notes / Usage) — the underlying `HotelCrmForm` still submits one
+  full payload to the same `/api/staff/platform/hotels/[hotelId]` route as
+  before; splitting it into independently-submitting tabs would have
+  required a partial-update API change, which was out of scope.
+- **Guest portal** (`/g/[hotelSlug]/**`) — lighter-touch pass: same
+  `FormField`/`Button`/`Alert`/`Badge`/`EmptyState` components, tightened
+  mobile padding, brand-color CSS variable usage (`--brand-color`,
+  `bg-brand`, etc.) left exactly as-is since it's hotel-specific branding,
+  not app chrome. Guest pages still don't use the staff `AppShell`/
+  `Sidebar` — they're a separate, unauthenticated-by-staff-login surface.
+- **No migration** — confirmed nothing in this stage needed a new column,
+  table, or enum value; it's markup/component-structure only.
 
 ## Setup
 
@@ -561,6 +605,38 @@ seeded, so there's headroom to test hitting the limit from
     platform CRM, billing, and support tickets all still work exactly as
     in Stage 1–11.
 
+## Test the Stage 13 flow
+
+1. **Staff sidebar** — sign in as any staff role and confirm the sidebar
+   shows only the sections that role has permission for (e.g.
+   `housekeeping@seaside.test` sees Operations/Guest Experience but no
+   Content/Commerce/Platform Admin group); the current page is highlighted.
+2. **Mobile sidebar** — resize the browser to ~375px width: the sidebar
+   collapses behind a hamburger button in the top bar, opens as a
+   slide-over, and no page has horizontal scroll.
+3. **Dashboard** — confirm KPI cards, section ordering (Stays → Requests →
+   Feedback → Orders → My tasks → hotel-wide overdue), and empty states
+   render correctly for a role with no assigned items.
+4. **Platform CRM** — sign in as `platform@seaside.test`, open a hotel
+   under **Platform → Hotels**, and click through the Overview /
+   Subscription / Limits / Notes / Usage tabs; edit a field on the Overview
+   tab (which itself has inner Feature access / Onboarding tabs) and save —
+   confirm it still round-trips through the same API and nothing is lost
+   switching between the inner tabs first.
+5. **Module pages still work** — for each of `/staff/stays`,
+   `/staff/requests`, `/staff/feedback`, `/staff/tasks`, `/staff/content`,
+   `/staff/guide`, `/staff/menu`, `/staff/orders`, `/staff/support`: open
+   the list, open a detail page, and confirm every existing action (reply,
+   internal note, status change, assignment, create item) still works
+   exactly as before.
+6. **Guest portal** — sign in at `/g/seaside`, confirm the portal, requests,
+   feedback, guide, and ordering pages render with the new form/button
+   styling, brand colors are unchanged, and creating a request/feedback/
+   order still works end to end.
+7. **Nothing else broke** — every Stage 1–12 behavior (role-based access,
+   multi-hotel isolation, feature flags, billing, support tickets) is
+   unchanged; this stage only touched markup.
+
 ## Verify
 
 ```bash
@@ -583,5 +659,9 @@ charge to room / pay at reception / cash-card manual / complimentary only,
 no card capture; also no order assignment to a specific staff member, no
 refunds/partial cancellation, no inventory/stock counts, and no
 order-processing UI inside Platform CRM (orders stay hotel-scoped under
-`/staff/orders`). Also not in scope: payments, PMS, digital keys, native
-app, WhatsApp, bookings, or AI concierge.
+`/staff/orders`). Stage 13 is UI/UX only — no new business feature, no
+schema change, no icon package (hand-written inline SVGs instead), and no
+`next/font` (network access at build time was avoided; hierarchy comes
+from size/weight/spacing on the existing system font stack). Also not in
+scope: payments, PMS, digital keys, native app, WhatsApp, bookings, or AI
+concierge.
