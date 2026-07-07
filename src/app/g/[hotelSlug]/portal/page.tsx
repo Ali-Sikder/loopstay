@@ -17,8 +17,9 @@ export default async function PortalPage({ params }: { params: { hotelSlug: stri
   const hotel = await prisma.hotel.findUnique({
     where: { slug: session.hotelSlug },
     select: {
-      name: true, brandColor: true, logoUrl: true, coverImageUrl: true,
+      name: true, brandColor: true, secondaryColor: true, logoUrl: true, coverImageUrl: true,
       wifiInfo: true, parkingInfo: true, breakfastInfo: true, checkoutInfo: true, emergencyInfo: true,
+      galleryImages: { orderBy: { sortOrder: "asc" }, select: { id: true, url: true } },
     },
   });
 
@@ -38,7 +39,10 @@ export default async function PortalPage({ params }: { params: { hotelSlug: stri
 
   return (
     <main className="mx-auto min-h-screen max-w-md px-5 py-8"
-      style={{ ["--brand-color" as string]: hotel?.brandColor ?? "#0f766e" }}>
+      style={{
+        ["--brand-color" as string]: hotel?.brandColor ?? "#0f766e",
+        ["--brand-secondary-color" as string]: hotel?.secondaryColor ?? "#f59e0b",
+      }}>
       <header className="overflow-hidden rounded-2xl bg-brand text-white shadow-sm">
         {hotel?.coverImageUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -90,6 +94,23 @@ export default async function PortalPage({ params }: { params: { hotelSlug: stri
           <p className="text-sm text-slate-500">Hotel information will appear here once your hotel adds it.</p>
         )}
       </section>
+
+      {hotel?.galleryImages && hotel.galleryImages.length > 0 ? (
+        <section className="mt-6">
+          <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-brand-secondary">Gallery</h2>
+          <div className="flex gap-3 overflow-x-auto pb-1">
+            {hotel.galleryImages.map((img) => (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                key={img.id}
+                src={img.url}
+                alt=""
+                className="h-24 w-32 shrink-0 rounded-xl object-cover"
+              />
+            ))}
+          </div>
+        </section>
+      ) : null}
 
       <section className="mt-6 grid grid-cols-2 gap-3">
         <Link href={`/g/${params.hotelSlug}/guide`}

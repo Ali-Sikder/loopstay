@@ -5,6 +5,7 @@ import { getStaffSession, canEditContent } from "@/lib/staff-session";
 const EDITABLE_FIELDS = [
   "name",
   "brandColor",
+  "secondaryColor",
   "logoUrl",
   "coverImageUrl",
   "wifiInfo",
@@ -33,10 +34,16 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Brand color must be a hex value like #0f766e." }, { status: 400 });
   }
 
+  const secondaryColor = body.secondaryColor?.trim();
+  if (secondaryColor && !/^#[0-9a-fA-F]{6}$/.test(secondaryColor)) {
+    return NextResponse.json({ error: "Secondary color must be a hex value like #f59e0b." }, { status: 400 });
+  }
+
   const data: Record<string, string | null> = { name };
   if (brandColor) data.brandColor = brandColor;
+  data.secondaryColor = secondaryColor || null;
   for (const field of EDITABLE_FIELDS) {
-    if (field === "name" || field === "brandColor") continue;
+    if (field === "name" || field === "brandColor" || field === "secondaryColor") continue;
     const value = body[field];
     data[field] = value?.trim() ? value.trim() : null;
   }

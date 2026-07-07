@@ -2,6 +2,6 @@
 @tailwind components;
 @tailwind utilities;
 
-:root { --brand-color: #0f766e; }
+:root { --brand-color: #0f766e; --brand-secondary-color: #f59e0b; }
 html, body { height: 100%; }
 body { @apply bg-slate-50 text-slate-900 antialiased; }

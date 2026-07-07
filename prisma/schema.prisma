@@ -7,6 +7,7 @@
 // Stage 6: guest feedback + service recovery
 // Stage 7: guest service directory / digital hotel guide
 // Stage 8: staff task assignment + service workflow
+// Stage 9: real branding, theme, and image upload
 
 generator client {
   provider = "prisma-client-js"
@@ -19,18 +20,19 @@ datasource db {
 
 // ── Stage 3 enums ──────────────────────────────────────────────
 model Hotel {
-  id            String   @id @default(cuid())
-  slug          String   @unique
-  name          String
-  brandColor    String   @default("#0f766e")
-  logoUrl       String?
-  coverImageUrl String?
-  wifiInfo      String?
-  parkingInfo   String?
-  breakfastInfo String?
-  checkoutInfo  String?
-  emergencyInfo String?
-  createdAt     DateTime @default(now())
+  id             String   @id @default(cuid())
+  slug           String   @unique
+  name           String
+  brandColor     String   @default("#0f766e")
+  secondaryColor String?
+  logoUrl        String?
+  coverImageUrl  String?
+  wifiInfo       String?
+  parkingInfo    String?
+  breakfastInfo  String?
+  checkoutInfo   String?
+  emergencyInfo  String?
+  createdAt      DateTime @default(now())
 
   rooms         Room[]
   guestProfiles GuestProfile[]
@@ -39,6 +41,7 @@ model Hotel {
   requests      GuestRequest[]
   feedback      GuestFeedback[]
   guideItems    GuideItem[]
+  galleryImages HotelGalleryImage[]
 }
 
 model Room {
@@ -230,4 +233,17 @@ model GuideItem {
 
   @@index([hotelId, category])
   @@index([hotelId, published])
+}
+
+// ── Stage 9 models ─────────────────────────────────────────────
+model HotelGalleryImage {
+  id        String   @id @default(cuid())
+  hotelId   String
+  url       String
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+
+  hotel Hotel @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+
+  @@index([hotelId, sortOrder])
 }

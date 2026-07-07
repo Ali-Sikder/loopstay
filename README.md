@@ -1,4 +1,4 @@
-# Loomstay — Stages 1–8
+# Loomstay — Stages 1–9
 
 Branded digital concierge and hotel operations portal.
 
@@ -12,7 +12,8 @@ Branded digital concierge and hotel operations portal.
 - **Stage 5** — hotel content and branding admin.
 - **Stage 6** — guest feedback and service recovery.
 - **Stage 7** — guest service directory / digital hotel guide.
-- **Stage 8** — staff task assignment and service workflow (this release).
+- **Stage 8** — staff task assignment and service workflow.
+- **Stage 9** — real branding, theme, and image upload (this release).
 
 ## Stage 3 — what's new
 
@@ -132,6 +133,35 @@ Branded digital concierge and hotel operations portal.
   recorded on the stay's `StayActivity` timeline.
 - Guest-facing pages never expose assignment or department details.
 
+## Stage 9 — what's new
+
+- **`Hotel.secondaryColor`** (nullable) and the new **`HotelGalleryImage`**
+  model (migration `stage9_branding_uploads`) — an optional secondary brand
+  colour and an ordered list of gallery images per hotel. Additive/nullable,
+  so every existing Stage 1–8 hotel row keeps working unchanged.
+- **Real file uploads** — `/staff/content` can now upload an actual logo,
+  cover/banner image, and gallery images instead of only typing a URL. Files
+  are saved locally to `public/uploads/<hotelId>/<uuid>.<ext>` (served by
+  Next.js at `/uploads/...`) — a local-disk MVP store, not cloud storage.
+  `logoUrl` and `coverImageUrl` are unchanged fields, so hotels that already
+  had an external URL in them keep rendering exactly as before; uploading a
+  file just writes a new local path into the same field.
+- **Upload validation** — 5 MB max, and the file's real bytes are checked
+  against PNG/JPEG/GIF/WEBP signatures (not just the browser-supplied
+  Content-Type), via `src/lib/uploads.ts`.
+- **Brand colour pickers** — native colour swatches for `brandColor` and the
+  new optional `secondaryColor`, next to their existing hex text inputs.
+- **Gallery manager** on `/staff/content` — upload and remove gallery images.
+- **Preview link** — `/staff/content` now links out to the live guest portal
+  (`/g/<slug>`) so staff can see branding changes immediately.
+- **Guest portal** renders the secondary colour (as `--brand-secondary-color`)
+  and, when present, a horizontally-scrolling gallery strip — in addition to
+  the logo/cover it already rendered from Stage 5.
+- **Same role split as Stage 5** — Manager, Content Admin, and Platform Admin
+  can upload/edit; Reception can view (including uploaded images) but not
+  edit; Housekeeping and Maintenance have no Content access at all. No new
+  role logic — the upload routes reuse `canEditContent`.
+
 ## Setup
 
 Requires Node 18+.
@@ -139,15 +169,19 @@ Requires Node 18+.
 ```bash
 npm install
 cp .env.example .env
-npx prisma migrate dev --name init                # first time only
-npx prisma migrate dev --name stage2_activity     # StayActivity + checkedOutAt
-npx prisma migrate dev --name stage3_requests     # GuestRequest + RequestMessage
-npx prisma migrate dev --name stage6_feedback     # GuestFeedback + FeedbackMessage
-npx prisma migrate dev --name stage7_guest_guide  # GuideItem
-npx prisma migrate dev --name stage8_staff_tasks  # assignment + due fields
+npx prisma migrate dev --name init                    # first time only
+npx prisma migrate dev --name stage2_activity         # StayActivity + checkedOutAt
+npx prisma migrate dev --name stage3_requests         # GuestRequest + RequestMessage
+npx prisma migrate dev --name stage6_feedback         # GuestFeedback + FeedbackMessage
+npx prisma migrate dev --name stage7_guest_guide      # GuideItem
+npx prisma migrate dev --name stage8_staff_tasks      # assignment + due fields
+npx prisma migrate dev --name stage9_branding_uploads # secondaryColor + HotelGalleryImage
 npm run db:seed
 npm run dev
 ```
+
+> Uploaded files are stored under `public/uploads/` (git-ignored) and are
+> created on demand — no manual folder setup needed.
 
 > Stage 5 added no migration — it reuses `Hotel` fields already created in
 > Stage 1. If you're upgrading an existing DB, you only need the migrate
@@ -269,6 +303,30 @@ by `npm run db:seed`.
 6. **Guest privacy** — nothing in the guest-facing request/feedback pages
    mentions assignment, department, or due dates.
 
+## Test the Stage 9 flow
+
+1. **Upload branding** — sign in as `manager@seaside.test` / `manager123`,
+   open **Content**, upload a logo image and a cover image, pick a brand
+   colour and a secondary colour with the colour swatches, and save.
+2. **Gallery** — in the Gallery section, upload two or three photos; each
+   appears as a thumbnail with a "Remove" button on hover.
+3. **Guest sees it** — use the "Preview guest portal ↗" link (or open
+   `/g/seaside` directly) as the seeded guest: the uploaded logo and cover
+   image appear in the portal header, and the gallery photos appear in a
+   horizontally-scrolling strip.
+4. **Fallback still works** — a hotel that has never uploaded a file keeps
+   showing whatever `logoUrl`/`coverImageUrl` value it already had (both
+   fields are plain strings; an upload just writes a new value into them).
+5. **Reception view-only** — sign in as `reception@seaside.test` /
+   `reception123`: **Content** shows the uploaded logo, cover, and gallery
+   images read-only, with no upload controls.
+6. **No access** — sign in as `housekeeping@seaside.test` /
+   `housekeeping123` or `maintenance@seaside.test` / `maintenance123`: there
+   is no Content link at all, unchanged from Stage 5.
+7. **Upload validation** — try uploading a file larger than 5 MB, or a
+   non-image file renamed with an image extension: both are rejected with an
+   error message instead of being saved.
+
 ## Verify
 
 ```bash
@@ -281,6 +339,8 @@ npm run build
 The dashboard is a live operational snapshot, not analytics — no historical
 trends, charts, or reporting. Stage 8's assignment model is intentionally
 minimal (department/staff/due date only) — not a full project-management
-system (no subtasks, no time tracking, no recurring tasks). Also not in
-scope: dining/food ordering, payments, PMS, digital keys, native app,
-WhatsApp, bookings, or AI concierge.
+system (no subtasks, no time tracking, no recurring tasks). Stage 9 image
+uploads are local-disk storage for the demo (`public/uploads/`), not a cloud
+object store — a real deployment would need one. Also not in scope:
+dining/food ordering, payments, PMS, digital keys, native app, WhatsApp,
+bookings, or AI concierge.
