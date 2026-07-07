@@ -20,6 +20,7 @@ export default async function PortalPage({ params }: { params: { hotelSlug: stri
       name: true, brandColor: true, secondaryColor: true, logoUrl: true, coverImageUrl: true,
       wifiInfo: true, parkingInfo: true, breakfastInfo: true, checkoutInfo: true, emergencyInfo: true,
       galleryImages: { orderBy: { sortOrder: "asc" }, select: { id: true, url: true } },
+      featureGuestRequestsEnabled: true, featureFeedbackEnabled: true, featureGuideEnabled: true,
     },
   });
 
@@ -64,20 +65,22 @@ export default async function PortalPage({ params }: { params: { hotelSlug: stri
         </div>
       </header>
 
-      <section className="mt-6 grid grid-cols-2 gap-3">
-        <Link href={`/g/${params.hotelSlug}/requests`}
-          className="rounded-xl border border-slate-200 bg-white p-4 transition hover:border-slate-300 hover:shadow-sm">
-          <p className="font-medium">Requests &amp; messages</p>
-          <p className="mt-1 text-sm text-slate-500">
-            {openRequests > 0 ? `${openRequests} open` : "Ask for anything"}
-          </p>
-        </Link>
-        <Link href={`/g/${params.hotelSlug}/requests?new=1`}
-          className="rounded-xl bg-brand/10 p-4 transition hover:bg-brand/20">
-          <p className="font-medium text-brand">New request</p>
-          <p className="mt-1 text-sm text-brand/80">Housekeeping, maintenance…</p>
-        </Link>
-      </section>
+      {hotel?.featureGuestRequestsEnabled ? (
+        <section className="mt-6 grid grid-cols-2 gap-3">
+          <Link href={`/g/${params.hotelSlug}/requests`}
+            className="rounded-xl border border-slate-200 bg-white p-4 transition hover:border-slate-300 hover:shadow-sm">
+            <p className="font-medium">Requests &amp; messages</p>
+            <p className="mt-1 text-sm text-slate-500">
+              {openRequests > 0 ? `${openRequests} open` : "Ask for anything"}
+            </p>
+          </Link>
+          <Link href={`/g/${params.hotelSlug}/requests?new=1`}
+            className="rounded-xl bg-brand/10 p-4 transition hover:bg-brand/20">
+            <p className="font-medium text-brand">New request</p>
+            <p className="mt-1 text-sm text-brand/80">Housekeeping, maintenance…</p>
+          </Link>
+        </section>
+      ) : null}
 
       <section className="mt-6">
         <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-500">Hotel information</h2>
@@ -112,18 +115,24 @@ export default async function PortalPage({ params }: { params: { hotelSlug: stri
         </section>
       ) : null}
 
-      <section className="mt-6 grid grid-cols-2 gap-3">
-        <Link href={`/g/${params.hotelSlug}/guide`}
-          className="rounded-xl border border-slate-200 bg-white p-4 transition hover:border-slate-300 hover:shadow-sm">
-          <p className="font-medium">Hotel guide</p>
-          <p className="mt-1 text-sm text-slate-500">Facilities, policies &amp; more</p>
-        </Link>
-        <Link href={`/g/${params.hotelSlug}/feedback`}
-          className="rounded-xl border border-slate-200 bg-white p-4 transition hover:border-slate-300 hover:shadow-sm">
-          <p className="font-medium">Feedback</p>
-          <p className="mt-1 text-sm text-slate-500">Tell us how your stay is going</p>
-        </Link>
-      </section>
+      {hotel?.featureGuideEnabled || hotel?.featureFeedbackEnabled ? (
+        <section className="mt-6 grid grid-cols-2 gap-3">
+          {hotel?.featureGuideEnabled ? (
+            <Link href={`/g/${params.hotelSlug}/guide`}
+              className="rounded-xl border border-slate-200 bg-white p-4 transition hover:border-slate-300 hover:shadow-sm">
+              <p className="font-medium">Hotel guide</p>
+              <p className="mt-1 text-sm text-slate-500">Facilities, policies &amp; more</p>
+            </Link>
+          ) : null}
+          {hotel?.featureFeedbackEnabled ? (
+            <Link href={`/g/${params.hotelSlug}/feedback`}
+              className="rounded-xl border border-slate-200 bg-white p-4 transition hover:border-slate-300 hover:shadow-sm">
+              <p className="font-medium">Feedback</p>
+              <p className="mt-1 text-sm text-slate-500">Tell us how your stay is going</p>
+            </Link>
+          ) : null}
+        </section>
+      ) : null}
 
       <section className="mt-6">
         <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-500">Coming soon</h2>

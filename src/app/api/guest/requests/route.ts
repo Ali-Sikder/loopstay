@@ -9,6 +9,9 @@ export async function POST(req: Request) {
   const session = await getGuestSession();
   if (!session) return NextResponse.json({ error: "Session expired. Please sign in again." }, { status: 401 });
 
+  const hotel = await prisma.hotel.findUnique({ where: { id: session.hotelId }, select: { featureGuestRequestsEnabled: true } });
+  if (!hotel?.featureGuestRequestsEnabled) return NextResponse.json({ error: "Requests are not available for this hotel." }, { status: 403 });
+
   let body: { type?: string; priority?: string; message?: string };
   try { body = await req.json(); } catch { return NextResponse.json({ error: "Invalid request." }, { status: 400 }); }
 

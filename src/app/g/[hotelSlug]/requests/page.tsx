@@ -24,6 +24,19 @@ export default async function GuestRequestsPage({
     redirect(`/g/${params.hotelSlug}`);
   }
 
+  const hotel = await prisma.hotel.findUnique({ where: { slug: session.hotelSlug }, select: { featureGuestRequestsEnabled: true } });
+  if (!hotel?.featureGuestRequestsEnabled) {
+    return (
+      <main className="mx-auto min-h-screen max-w-md px-5 py-8">
+        <Link href={`/g/${params.hotelSlug}/portal`} className="text-sm text-brand hover:underline">← Back to portal</Link>
+        <h1 className="mt-3 text-xl font-semibold">Requests &amp; messages</h1>
+        <p className="mt-6 rounded-xl border border-dashed border-slate-200 bg-white p-4 text-sm text-slate-400">
+          Requests aren&apos;t available for this hotel.
+        </p>
+      </main>
+    );
+  }
+
   const requests = await prisma.guestRequest.findMany({
     where: { stayId: session.stayId },
     orderBy: { createdAt: "desc" },

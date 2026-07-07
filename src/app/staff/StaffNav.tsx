@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { canViewStays, canViewRequests, canCheckIn, canViewContent, canViewFeedback } from "@/lib/staff-session";
+import { canViewStays, canViewRequests, canCheckIn, canViewContent, canViewFeedback, canAccessPlatform } from "@/lib/staff-session";
 import StaffLogout from "./StaffLogout";
 
-export default function StaffNav({ name, role }: { name: string; role: string }) {
+export default function StaffNav({ name, role, showSupport }: { name: string; role: string; showSupport: boolean }) {
   const showTasks = canViewRequests(role) || canViewFeedback(role);
   return (
     <header className="border-b border-slate-200 bg-white">
@@ -15,7 +15,9 @@ export default function StaffNav({ name, role }: { name: string; role: string })
           {showTasks ? <Link href="/staff/tasks" className="hover:underline">My tasks</Link> : null}
           {canViewContent(role) ? <Link href="/staff/content" className="hover:underline">Content</Link> : null}
           {canViewContent(role) ? <Link href="/staff/guide" className="hover:underline">Guide</Link> : null}
+          {showSupport ? <Link href="/staff/support" className="hover:underline">Support</Link> : null}
           {canCheckIn(role) ? <Link href="/staff/checkin" className="hover:underline">+ Check-in</Link> : null}
+          {canAccessPlatform(role) ? <Link href="/staff/platform" className="hover:underline">Platform</Link> : null}
         </nav>
         <div className="flex items-center gap-3 text-sm text-slate-500">
           <span>{name}</span>

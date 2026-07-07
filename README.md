@@ -1,4 +1,4 @@
-# Loomstay — Stages 1–9
+# Loomstay — Stages 1–11
 
 Branded digital concierge and hotel operations portal.
 
@@ -13,7 +13,10 @@ Branded digital concierge and hotel operations portal.
 - **Stage 6** — guest feedback and service recovery.
 - **Stage 7** — guest service directory / digital hotel guide.
 - **Stage 8** — staff task assignment and service workflow.
-- **Stage 9** — real branding, theme, and image upload (this release).
+- **Stage 9** — real branding, theme, and image upload.
+- **Stage 10** — platform CRM and multi-hotel admin.
+- **Stage 11** — subscriptions, billing, invoices, plan limits, feature
+  access, and hotel support tickets (this release).
 
 ## Stage 3 — what's new
 
@@ -162,6 +165,64 @@ Branded digital concierge and hotel operations portal.
   edit; Housekeeping and Maintenance have no Content access at all. No new
   role logic — the upload routes reuse `canEditContent`.
 
+## Stage 10 — what's new
+
+- **`/staff/platform`** — a new internal CRM area, **PLATFORM_ADMIN-only**:
+  a dashboard, a hotel list/detail with real business fields (status,
+  account health, hotel type, address, website, main contact, lead source,
+  sales status, contract signed, last-contacted/next-follow-up/go-live
+  dates, churn reason, internal notes — migration `stage10_platform_crm`,
+  all nullable so Seaside's existing row is untouched), per-hotel room and
+  staff management, and per-hotel CRM notes/follow-ups (`HotelCrmNote`).
+- **Platform Admin can create hotels** (`/staff/platform/hotels/new`,
+  previously only possible via `prisma/seed.ts`), **create rooms/staff for
+  any hotel**, and **activate/deactivate a staff login or reset its
+  password** (`StaffUser.active`, defaults `true` — a deactivated staff
+  member is signed out on their next request via `getStaffSession`).
+- **Second demo hotel** — Harbor View Inn (`/g/harborview`), proving
+  multi-hotel isolation is real: separate rooms, staff, and an active stay,
+  with its guest guide feature flag deliberately turned off as a live demo
+  of Stage 11's feature-flag enforcement.
+- **Isolation is unchanged for hotel staff** — every existing Stage 1–9
+  page/route still scopes by `session.hotelId` only; `/staff/platform/**`
+  routes are the only ones that take a `hotelId` from the URL, and they're
+  gated by `canAccessPlatform` (Platform Admin only).
+
+## Stage 11 — what's new
+
+- **`HotelSubscription`, `Invoice`, `BillingQuery`, `SupportTicket` +
+  `SupportTicketMessage`** (migration `stage11_billing_support`) — all new
+  tables, no existing column touched.
+- **Room and staff limits** — set per hotel on its subscription
+  (`roomLimit`/`staffLimit`, nullable = unlimited; `0` is a real hard cap,
+  not unlimited — see `src/lib/limits.ts`). Enforced when Platform Admin
+  creates a room or staff user; blocked with a clear error and unblocked by
+  raising the limit on the hotel's subscription form. Current/limit/
+  remaining is shown on the hotel detail page and the rooms/staff pages.
+- **Feature flags** (`Hotel.feature*Enabled`, default **on**) — guest
+  requests, feedback, guide, branding, staff tasks, support tickets.
+  Toggleable on the hotel CRM detail page. *Lightly enforced*: when a flag
+  is off, the guest portal hides that tile and the guest page itself (and
+  its POST route) shows/returns "not available" instead of the feature —
+  see Harbor View Inn's disabled guide flag in the seed data.
+- **Onboarding checklist** (8 booleans on `Hotel`) — shown and editable on
+  the hotel CRM detail page.
+- **Manual invoices** (`/staff/platform/invoices`) and **billing queries**
+  (`/staff/platform/billing-queries`) — create, edit, change status/
+  priority, mark invoices paid/overdue/cancelled. No PDF generation, no
+  real payment processing. `/staff/platform/billing` rolls both up plus
+  active MRR.
+- **Support tickets, hotel side** — `/staff/support` (any signed-in staff
+  role, gated only by `featureSupportTicketsEnabled` — not role) to submit
+  and reply; internal platform notes are filtered out before the hotel ever
+  sees them, exactly like `GuestRequest`/`GuestFeedback` internal notes.
+- **Support tickets, platform side** — `/staff/platform/tickets` (filter by
+  hotel/status/category/priority) and its detail page: reply, add an
+  internal note, change status/priority, assign to a Platform Admin.
+- **Not built this stage** (explicitly deferred): a platform action audit
+  log, real Stripe/card payments, PDF invoices, and a room-service feature
+  flag — all called out as optional/out-of-scope for this pass.
+
 ## Setup
 
 Requires Node 18+.
@@ -176,6 +237,8 @@ npx prisma migrate dev --name stage6_feedback         # GuestFeedback + Feedback
 npx prisma migrate dev --name stage7_guest_guide      # GuideItem
 npx prisma migrate dev --name stage8_staff_tasks      # assignment + due fields
 npx prisma migrate dev --name stage9_branding_uploads # secondaryColor + HotelGalleryImage
+npx prisma migrate dev --name stage10_platform_crm     # hotel CRM fields, feature flags, onboarding, HotelCrmNote
+npx prisma migrate dev --name stage11_billing_support  # HotelSubscription, Invoice, BillingQuery, SupportTicket(+Message)
 npm run db:seed
 npm run dev
 ```
@@ -204,6 +267,19 @@ All seeded staff sign in at `/staff/login` for hotel `seaside`:
 
 The guest portal is at `/g/seaside`, room `204`, with the access code printed
 by `npm run db:seed`.
+
+**Second demo hotel — Harbor View Inn**, for multi-hotel isolation testing:
+
+| Role | Email | Password | Access |
+|---|---|---|---|
+| Manager | `manager@harborview.test` | `manager123` | everything at Harbor View Inn only |
+| Reception | `reception@harborview.test` | `reception123` | Harbor View Inn only |
+
+Guest portal at `/g/harborview`, room `1`, access code printed by
+`npm run db:seed`. Its guest guide feature flag is deliberately off — a live
+demo of Stage 11 feature-flag enforcement. Starter plan trial with a 5-room /
+3-staff limit (2 rooms / 2 staff already seeded, so there's headroom to test
+hitting the limit from `/staff/platform`).
 
 ## Test the Stage 3 flow
 
@@ -327,6 +403,67 @@ by `npm run db:seed`.
    non-image file renamed with an image extension: both are rejected with an
    error message instead of being saved.
 
+## Test the Stage 10 flow
+
+1. **Platform Admin sees all hotels** — sign in as `platform@seaside.test` /
+   `platform123`, open **Platform** in the nav → **Hotels**: both Seaside
+   Boutique and Harbor View Inn are listed.
+2. **Create a hotel** — `/staff/platform/hotels/new`, fill in name + slug,
+   create it, land on its (mostly empty) CRM detail page.
+3. **Edit CRM fields** — on any hotel's detail page, change status, account
+   health, contact info, etc., save, refresh — the values persist.
+4. **Rooms/staff for any hotel** — open Harbor View Inn's **Rooms** and
+   **Staff** pages, add a room and a staff user; the staff user gets a
+   one-time temporary password shown in the UI.
+5. **Activate/deactivate + reset password** — on the Staff page, deactivate
+   a non-yourself staff user (their next sign-in attempt fails), reactivate
+   them, and reset their password (new temp password shown once).
+6. **Notes/follow-ups** — `/staff/platform/hotels/<id>/notes`, add a note
+   with a note type and optional follow-up date.
+7. **No access for other roles** — sign in as `manager@seaside.test` or
+   `housekeeping@seaside.test`: no **Platform** link in the nav, and
+   `/staff/platform/hotels` redirects to `/staff/dashboard` if visited
+   directly.
+8. **Own-hotel isolation unchanged** — Manager/Reception at either hotel
+   still only ever see their own hotel's stays/requests/feedback/guide/
+   content — nothing new was scoped by a client-supplied hotel ID outside
+   `/staff/platform/**`.
+
+## Test the Stage 11 flow
+
+1. **Room limit blocks creation** — Harbor View Inn is seeded at 2/5 rooms
+   on its Starter trial. Add 3 more rooms (now at the limit) — the next
+   room is rejected with *"This hotel has reached its room limit for the
+   current plan."*
+2. **Raise the limit** — on the hotel detail page, edit the subscription's
+   room limit upward; the previously-blocked room can now be added.
+3. **Staff limit** — same test with staff users (seeded at 2/3).
+4. **Subscription view** — the hotel detail page shows plan, status, trial
+   dates, and current/limit/remaining for both rooms and staff.
+5. **Feature flag enforcement** — Harbor View Inn's guest guide flag is
+   seeded off: open `/g/harborview` as its seeded guest — there's no Hotel
+   guide tile on the portal, and visiting `/g/harborview/guide` directly
+   shows "not available" instead of guide content. Toggle the flag back on
+   from the hotel CRM detail page and the tile/page return.
+6. **Invoices** — `/staff/platform/invoices`, create one for either hotel,
+   open it, use **Mark paid** — status updates immediately.
+7. **Billing queries** — `/staff/platform/billing-queries`, create one,
+   open it, change status/priority, add internal notes.
+8. **Support ticket, hotel → platform** — sign in as
+   `manager@harborview.test`, open **Support** in the nav → **New ticket**,
+   submit one. Sign in as Platform Admin, open **Platform → Support
+   tickets**, find it (filter by hotel if useful), reply, and add an
+   internal note.
+9. **Internal notes stay internal** — back as the Harbor View manager, open
+   the same ticket: the platform reply is visible, the internal note is
+   not.
+10. **Support hidden when disabled** — if you turn off a hotel's
+    `featureSupportTicketsEnabled` flag, its staff nav loses the **Support**
+    link and `/staff/support` shows "not enabled" instead of the ticket
+    list.
+11. **Billing overview** — `/staff/platform/billing` shows active MRR,
+    overdue invoice count, and rolls up every hotel's subscription.
+
 ## Verify
 
 ```bash
@@ -341,6 +478,9 @@ trends, charts, or reporting. Stage 8's assignment model is intentionally
 minimal (department/staff/due date only) — not a full project-management
 system (no subtasks, no time tracking, no recurring tasks). Stage 9 image
 uploads are local-disk storage for the demo (`public/uploads/`), not a cloud
-object store — a real deployment would need one. Also not in scope:
-dining/food ordering, payments, PMS, digital keys, native app, WhatsApp,
-bookings, or AI concierge.
+object store — a real deployment would need one. Stage 10/11's Platform CRM
+is deliberately minimal too: no platform action audit log, no real Stripe/
+card payment processing, no PDF invoice generation, and no room-service
+feature flag/page (room service itself is still out of scope). Also not in
+scope: dining/food ordering, payments, PMS, digital keys, native app,
+WhatsApp, bookings, or AI concierge.

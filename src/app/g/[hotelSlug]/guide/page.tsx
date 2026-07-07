@@ -8,13 +8,24 @@ export default async function GuestGuidePage({ params }: { params: { hotelSlug: 
   const session = await getGuestSession();
   if (!session || session.hotelSlug !== params.hotelSlug) redirect(`/g/${params.hotelSlug}`);
 
-  const hotel = await prisma.hotel.findUnique({ where: { slug: session.hotelSlug }, select: { id: true } });
-  const items = hotel
-    ? await prisma.guideItem.findMany({
-        where: { hotelId: hotel.id, published: true },
-        orderBy: [{ category: "asc" }, { sortOrder: "asc" }, { title: "asc" }],
-      })
-    : [];
+  const hotel = await prisma.hotel.findUnique({ where: { slug: session.hotelSlug }, select: { id: true, featureGuideEnabled: true } });
+
+  if (!hotel?.featureGuideEnabled) {
+    return (
+      <main className="mx-auto min-h-screen max-w-md px-5 py-8">
+        <Link href={`/g/${params.hotelSlug}/portal`} className="text-sm text-brand hover:underline">← Back to portal</Link>
+        <h1 className="mt-3 text-xl font-semibold">Hotel guide</h1>
+        <p className="mt-6 rounded-xl border border-dashed border-slate-200 bg-white p-4 text-sm text-slate-400">
+          The hotel guide isn&apos;t available for this hotel.
+        </p>
+      </main>
+    );
+  }
+
+  const items = await prisma.guideItem.findMany({
+    where: { hotelId: hotel.id, published: true },
+    orderBy: [{ category: "asc" }, { sortOrder: "asc" }, { title: "asc" }],
+  });
 
   const byCategory = GUIDE_CATEGORIES.map((category) => ({
     category,

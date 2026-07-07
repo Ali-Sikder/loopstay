@@ -8,6 +8,8 @@
 // Stage 7: guest service directory / digital hotel guide
 // Stage 8: staff task assignment + service workflow
 // Stage 9: real branding, theme, and image upload
+// Stage 10: platform CRM + multi-hotel admin
+// Stage 11: subscriptions, billing, invoices, plan limits, feature access, support tickets
 
 generator client {
   provider = "prisma-client-js"
@@ -34,14 +36,56 @@ model Hotel {
   emergencyInfo  String?
   createdAt      DateTime @default(now())
 
-  rooms         Room[]
-  guestProfiles GuestProfile[]
-  stays         Stay[]
-  staff         StaffUser[]
-  requests      GuestRequest[]
-  feedback      GuestFeedback[]
-  guideItems    GuideItem[]
-  galleryImages HotelGalleryImage[]
+  // ── Stage 10: CRM fields ──────────────────────────────────────
+  status            String?
+  accountHealth     String?
+  hotelType         String?
+  address           String?
+  website           String?
+  contactName       String?
+  contactEmail      String?
+  contactPhone      String?
+  declaredRoomCount Int?
+  leadSource        String?
+  salesStatus       String?
+  contractSigned    Boolean?
+  lastContactedAt   DateTime?
+  nextFollowUpAt    DateTime?
+  goLiveAt          DateTime?
+  churnReason       String?
+  internalNotes     String?
+
+  // ── Stage 11: feature flags (default on so existing hotels keep working) ─
+  featureGuestRequestsEnabled  Boolean @default(true)
+  featureFeedbackEnabled       Boolean @default(true)
+  featureGuideEnabled          Boolean @default(true)
+  featureBrandingEnabled       Boolean @default(true)
+  featureStaffTasksEnabled     Boolean @default(true)
+  featureSupportTicketsEnabled Boolean @default(true)
+
+  // ── Stage 11: onboarding checklist ────────────────────────────
+  onboardingHotelCreated     Boolean @default(false)
+  onboardingRoomsAdded       Boolean @default(false)
+  onboardingStaffAdded       Boolean @default(false)
+  onboardingBrandingUploaded Boolean @default(false)
+  onboardingGuideCompleted   Boolean @default(false)
+  onboardingQrReady          Boolean @default(false)
+  onboardingManagerTrained   Boolean @default(false)
+  onboardingGoLive           Boolean @default(false)
+
+  rooms          Room[]
+  guestProfiles  GuestProfile[]
+  stays          Stay[]
+  staff          StaffUser[]
+  requests       GuestRequest[]
+  feedback       GuestFeedback[]
+  guideItems     GuideItem[]
+  galleryImages  HotelGalleryImage[]
+  crmNotes       HotelCrmNote[]
+  subscription   HotelSubscription?
+  invoices       Invoice[]
+  billingQueries BillingQuery[]
+  supportTickets SupportTicket[]
 }
 
 model Room {
@@ -129,12 +173,15 @@ model StaffUser {
   email        String   @unique
   passwordHash String
   role         String
+  active       Boolean  @default(true)
   createdAt    DateTime @default(now())
 
   hotel Hotel @relation(fields: [hotelId], references: [id], onDelete: Cascade)
 
   assignedRequests GuestRequest[]
   assignedFeedback GuestFeedback[]
+  createdTickets   SupportTicket[] @relation("TicketCreatedBy")
+  assignedTickets  SupportTicket[] @relation("TicketAssignedTo")
 }
 
 // ── Stage 3 models ─────────────────────────────────────────────
@@ -246,4 +293,112 @@ model HotelGalleryImage {
   hotel Hotel @relation(fields: [hotelId], references: [id], onDelete: Cascade)
 
   @@index([hotelId, sortOrder])
+}
+
+// ── Stage 10 models ────────────────────────────────────────────
+model HotelCrmNote {
+  id            String    @id @default(cuid())
+  hotelId       String
+  body          String
+  noteType      String    @default("GENERAL")
+  followUpAt    DateTime?
+  createdByName String
+  createdAt     DateTime  @default(now())
+
+  hotel Hotel @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+
+  @@index([hotelId, createdAt])
+}
+
+// ── Stage 11 models ────────────────────────────────────────────
+model HotelSubscription {
+  id            String    @id @default(cuid())
+  hotelId       String    @unique
+  planName      String?
+  monthlyPrice  Float?
+  billingCycle  String?
+  status        String?
+  trialStartAt  DateTime?
+  trialEndAt    DateTime?
+  nextBillingAt DateTime?
+  roomLimit     Int?
+  staffLimit    Int?
+  featureNotes  String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  hotel Hotel @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+}
+
+model Invoice {
+  id                String    @id @default(cuid())
+  hotelId           String
+  invoiceNumber     String    @unique
+  amount            Float
+  currency          String    @default("AUD")
+  dueAt             DateTime?
+  paidAt            DateTime?
+  status            String    @default("DRAFT")
+  paymentMethodNote String?
+  notes             String?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  hotel Hotel @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+
+  @@index([hotelId, status])
+}
+
+model BillingQuery {
+  id            String    @id @default(cuid())
+  hotelId       String
+  title         String
+  category      String    @default("OTHER")
+  status        String    @default("NEW")
+  priority      String    @default("NORMAL")
+  amount        Float?
+  followUpAt    DateTime?
+  internalNotes String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  hotel Hotel @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+
+  @@index([hotelId, status])
+}
+
+model SupportTicket {
+  id                        String   @id @default(cuid())
+  hotelId                   String
+  createdByStaffId          String?
+  title                     String
+  category                  String   @default("OTHER")
+  priority                  String   @default("NORMAL")
+  status                    String   @default("NEW")
+  location                  String?
+  assignedToPlatformStaffId String?
+  createdAt                 DateTime @default(now())
+  updatedAt                 DateTime @updatedAt
+
+  hotel                   Hotel                  @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+  createdByStaff          StaffUser?             @relation("TicketCreatedBy", fields: [createdByStaffId], references: [id])
+  assignedToPlatformStaff StaffUser?             @relation("TicketAssignedTo", fields: [assignedToPlatformStaffId], references: [id])
+  messages                SupportTicketMessage[]
+
+  @@index([hotelId, status])
+  @@index([status])
+}
+
+model SupportTicketMessage {
+  id         String   @id @default(cuid())
+  ticketId   String
+  author     String
+  authorName String
+  body       String
+  internal   Boolean  @default(false)
+  createdAt  DateTime @default(now())
+
+  ticket SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+
+  @@index([ticketId, createdAt])
 }

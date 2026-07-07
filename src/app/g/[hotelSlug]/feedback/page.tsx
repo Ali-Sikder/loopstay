@@ -18,6 +18,19 @@ export default async function GuestFeedbackPage({
     redirect(`/g/${params.hotelSlug}`);
   }
 
+  const hotel = await prisma.hotel.findUnique({ where: { slug: session.hotelSlug }, select: { featureFeedbackEnabled: true } });
+  if (!hotel?.featureFeedbackEnabled) {
+    return (
+      <main className="mx-auto min-h-screen max-w-md px-5 py-8">
+        <Link href={`/g/${params.hotelSlug}/portal`} className="text-sm text-brand hover:underline">← Back to portal</Link>
+        <h1 className="mt-3 text-xl font-semibold">Feedback</h1>
+        <p className="mt-6 rounded-xl border border-dashed border-slate-200 bg-white p-4 text-sm text-slate-400">
+          Feedback isn&apos;t available for this hotel.
+        </p>
+      </main>
+    );
+  }
+
   const feedback = await prisma.guestFeedback.findMany({
     where: { stayId: session.stayId },
     orderBy: { createdAt: "desc" },

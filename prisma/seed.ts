@@ -26,6 +26,30 @@ async function main() {
       breakfastInfo: "Served 7:00–10:00 in the courtyard restaurant.",
       checkoutInfo: "Checkout by 11:00. Late checkout on request.",
       emergencyInfo: "Reception: dial 0. Emergency services: 000.",
+      status: "ACTIVE",
+      accountHealth: "GOOD",
+      hotelType: "BOUTIQUE",
+      address: "12 Shoreline Drive, Seaside NSW 2536",
+      website: "https://seasideboutique.example.test",
+      contactName: "Morgan Ellis",
+      contactEmail: "manager@seaside.test",
+      contactPhone: "+61 2 5550 1234",
+      declaredRoomCount: 20,
+      leadSource: "Referral",
+      salesStatus: "WON",
+      contractSigned: true,
+      lastContactedAt: minsAgo(60 * 24 * 3),
+      nextFollowUpAt: daysFromNow(21),
+      goLiveAt: daysFromNow(-120),
+      internalNotes: "Long-running reference customer, happy with the platform.",
+      onboardingHotelCreated: true,
+      onboardingRoomsAdded: true,
+      onboardingStaffAdded: true,
+      onboardingBrandingUploaded: true,
+      onboardingGuideCompleted: true,
+      onboardingQrReady: true,
+      onboardingManagerTrained: true,
+      onboardingGoLive: true,
       rooms: {
         create: [
           { number: "101", type: "Standard" },
@@ -56,7 +80,7 @@ async function main() {
   await prisma.staffUser.create({
     data: { hotelId: hotel.id, name: "Riley Chen", email: "content@seaside.test", role: "CONTENT_ADMIN", passwordHash: await hashPassword(contentAdminPw) },
   });
-  await prisma.staffUser.create({
+  const platformAdminUser = await prisma.staffUser.create({
     data: { hotelId: hotel.id, name: "Taylor Brooks", email: "platform@seaside.test", role: "PLATFORM_ADMIN", passwordHash: await hashPassword(platformAdminPw) },
   });
   const maintenanceUser = await prisma.staffUser.create({
@@ -218,6 +242,121 @@ async function main() {
     ],
   });
 
+  // ── Stage 11: subscription, billing, support (Seaside) ───────────────────
+  await prisma.hotelSubscription.create({
+    data: {
+      hotelId: hotel.id, planName: "GROWTH", monthlyPrice: 149, billingCycle: "MONTHLY", status: "ACTIVE",
+      nextBillingAt: daysFromNow(23), roomLimit: 30, staffLimit: 12,
+      featureNotes: "Standard Growth plan feature set.",
+    },
+  });
+  await prisma.invoice.create({
+    data: {
+      hotelId: hotel.id, invoiceNumber: "INV-1001", amount: 149, currency: "AUD",
+      dueAt: daysFromNow(-25), paidAt: daysFromNow(-24), status: "PAID", paymentMethodNote: "BANK_TRANSFER",
+    },
+  });
+  await prisma.invoice.create({
+    data: {
+      hotelId: hotel.id, invoiceNumber: "INV-1002", amount: 149, currency: "AUD",
+      dueAt: daysFromNow(5), status: "SENT", paymentMethodNote: "BANK_TRANSFER",
+    },
+  });
+  await prisma.billingQuery.create({
+    data: {
+      hotelId: hotel.id, title: "Can we get a copy of last month's invoice?", category: "INVOICE_ISSUE",
+      status: "NEW", priority: "LOW", followUpAt: daysFromNow(3),
+    },
+  });
+  await prisma.hotelCrmNote.create({
+    data: {
+      hotelId: hotel.id, body: "Quarterly check-in call went well — considering the Premium plan for next season.",
+      noteType: "SALES", followUpAt: daysFromNow(14), createdByName: platformAdminUser.name,
+    },
+  });
+  await prisma.supportTicket.create({
+    data: {
+      hotelId: hotel.id, createdByStaffId: receptionUser.id, title: "Can't find how to edit the Wi-Fi info",
+      category: "GUEST_PORTAL", priority: "NORMAL", status: "IN_PROGRESS", location: "/staff/content",
+      assignedToPlatformStaffId: platformAdminUser.id, createdAt: minsAgo(120), updatedAt: minsAgo(10),
+      messages: {
+        create: [
+          { author: "HOTEL_STAFF", authorName: receptionUser.name, body: "I can't see where to change the Wi-Fi password shown to guests.", createdAt: minsAgo(120) },
+          { author: "PLATFORM", authorName: platformAdminUser.name, body: "That's under Content → Wi-Fi info — let me know if it's still not showing up for you.", createdAt: minsAgo(10) },
+          { author: "PLATFORM", authorName: platformAdminUser.name, body: "Reception role has content view-only access, so they won't see a save button — expected.", internal: true, createdAt: minsAgo(9) },
+        ],
+      },
+    },
+  });
+
+  // ── Second demo hotel: multi-hotel isolation + limit/feature-flag demo ──
+  const harborSlug = "harborview";
+  await prisma.hotel.deleteMany({ where: { slug: harborSlug } });
+  const harborHotel = await prisma.hotel.create({
+    data: {
+      slug: harborSlug,
+      name: "Harbor View Inn",
+      brandColor: "#1d4ed8",
+      wifiInfo: "Network: HarborView-Guest · Password: dockside24",
+      checkoutInfo: "Checkout by 10:30.",
+      status: "ONBOARDING",
+      accountHealth: "NEEDS_ATTENTION",
+      hotelType: "SERVICED_APARTMENT",
+      address: "8 Wharf Street, Harborview VIC 3000",
+      contactName: "Casey Morgan",
+      contactEmail: "manager@harborview.test",
+      contactPhone: "+61 3 5550 9876",
+      declaredRoomCount: 5,
+      leadSource: "Website",
+      salesStatus: "WON",
+      contractSigned: true,
+      lastContactedAt: minsAgo(60 * 24),
+      nextFollowUpAt: daysFromNow(2),
+      internalNotes: "New customer, mid-onboarding. Still finishing guide content.",
+      onboardingHotelCreated: true,
+      onboardingRoomsAdded: true,
+      onboardingStaffAdded: true,
+      // Guide intentionally left disabled to demo feature-flag enforcement.
+      featureGuideEnabled: false,
+      rooms: {
+        create: [
+          { number: "1", type: "Studio" },
+          { number: "2", type: "Studio" },
+        ],
+      },
+    },
+  });
+
+  const harborManagerPw = "manager123";
+  const harborReceptionPw = "reception123";
+  await prisma.staffUser.create({
+    data: { hotelId: harborHotel.id, name: "Casey Morgan", email: "manager@harborview.test", role: "MANAGER", passwordHash: await hashPassword(harborManagerPw) },
+  });
+  await prisma.staffUser.create({
+    data: { hotelId: harborHotel.id, name: "Drew Sato", email: "reception@harborview.test", role: "RECEPTION", passwordHash: await hashPassword(harborReceptionPw) },
+  });
+
+  await prisma.hotelSubscription.create({
+    data: {
+      hotelId: harborHotel.id, planName: "STARTER", monthlyPrice: 49, billingCycle: "MONTHLY", status: "TRIAL",
+      trialStartAt: daysFromNow(-10), trialEndAt: daysFromNow(4), roomLimit: 5, staffLimit: 3,
+    },
+  });
+
+  const harborRoom1 = await prisma.room.findFirstOrThrow({ where: { hotelId: harborHotel.id, number: "1" } });
+  const harborGuest = await prisma.guestProfile.create({
+    data: { hotelId: harborHotel.id, name: "Robin Diaz", email: "robin@example.test", totalStays: 1 },
+  });
+  const harborCode = generateAccessCode();
+  await prisma.stay.create({
+    data: {
+      hotelId: harborHotel.id, guestProfileId: harborGuest.id, roomId: harborRoom1.id,
+      checkInAt: minsAgo(60), checkOutAt: daysFromNow(1), status: "ACTIVE",
+      accessCodeHash: await hashCode(harborCode),
+    },
+  });
+  await prisma.room.update({ where: { id: harborRoom1.id }, data: { status: "OCCUPIED" } });
+
   console.log("\n────────────────────────────────────────");
   console.log("  Loomstay seed complete");
   console.log("────────────────────────────────────────");
@@ -237,6 +376,14 @@ async function main() {
   console.log("  Guide: 7 published items across all categories + 1 unpublished draft.");
   console.log("  Tasks: 1 due-soon housekeeping request (Sam Cole), 1 overdue maintenance request (Jordan Lee),");
   console.log("         1 due-soon feedback item (Morgan Ellis).");
+  console.log("  Platform CRM: Seaside on Growth plan (30 rooms / 12 staff), 1 paid + 1 sent invoice,");
+  console.log("                1 open billing query, 1 CRM note, 1 in-progress support ticket.");
+  console.log("");
+  console.log("  Second demo hotel:  /g/harborview");
+  console.log("    Room 1  ·  access code: " + harborCode + "  (active stay)");
+  console.log("    Manager    manager@harborview.test   / " + harborManagerPw);
+  console.log("    Reception  reception@harborview.test / " + harborReceptionPw);
+  console.log("    Starter plan trial, 2/5 rooms used, 2/3 staff used, guest guide feature disabled (demo).");
   console.log("────────────────────────────────────────\n");
 }
 

@@ -18,7 +18,7 @@ export async function getStaffSession(): Promise<StaffSession | null> {
   const staffId = unsign(cookies().get(STAFF_COOKIE)?.value);
   if (!staffId) return null;
   const staff = await prisma.staffUser.findUnique({ where: { id: staffId } });
-  if (!staff) return null;
+  if (!staff || !staff.active) return null;
   return { id: staff.id, name: staff.name, role: staff.role, hotelId: staff.hotelId };
 }
 export function clearStaffSession() { cookies().delete(STAFF_COOKIE); }
@@ -67,3 +67,6 @@ export function canEditContent(role: Role): boolean { return CONTENT_EDIT_ROLES.
 // ── Stage 6: feedback access ────────────────────────────────────
 export const FEEDBACK_ROLES: Role[] = ["MANAGER", "RECEPTION", "PLATFORM_ADMIN"];
 export function canViewFeedback(role: Role): boolean { return FEEDBACK_ROLES.includes(role); }
+
+// ── Stage 10: platform CRM access ────────────────────────────────
+export function canAccessPlatform(role: Role): boolean { return role === "PLATFORM_ADMIN"; }
