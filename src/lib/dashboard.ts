@@ -3,6 +3,7 @@ import { stayAccess } from "./stays";
 import { NEEDS_ATTENTION_STATUSES } from "./feedback";
 import { REQUEST_OPEN_STATUSES } from "./requests";
 import { DUE_SOON_HOURS } from "./tasks";
+import { ORDER_OPEN_STATUSES } from "./orders";
 
 type RequestType = string;
 
@@ -56,6 +57,15 @@ export async function getOpenRequestsSnapshot(hotelId: string, allowedTypes: Req
 export async function getFeedbackNeedsAttentionCount(hotelId: string): Promise<number> {
   return prisma.guestFeedback.count({
     where: { hotelId, status: { in: NEEDS_ATTENTION_STATUSES } },
+  });
+}
+
+export async function getOpenOrderCount(hotelId: string, allowedDepartments: string[] | null): Promise<number> {
+  return prisma.guestOrder.count({
+    where: {
+      hotelId, status: { in: ORDER_OPEN_STATUSES },
+      ...(allowedDepartments ? { lines: { some: { department: { in: allowedDepartments } } } } : {}),
+    },
   });
 }
 

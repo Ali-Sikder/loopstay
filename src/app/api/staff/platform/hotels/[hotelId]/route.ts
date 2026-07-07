@@ -15,6 +15,7 @@ const DATE_FIELDS = ["lastContactedAt", "nextFollowUpAt", "goLiveAt"] as const;
 const FEATURE_FLAGS = [
   "featureGuestRequestsEnabled", "featureFeedbackEnabled", "featureGuideEnabled",
   "featureBrandingEnabled", "featureStaffTasksEnabled", "featureSupportTicketsEnabled",
+  "featureGuestOrderingEnabled",
 ] as const;
 
 const ONBOARDING_FIELDS = [

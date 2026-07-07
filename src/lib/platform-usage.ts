@@ -1,5 +1,5 @@
 import { prisma } from "./prisma";
-import { getFeedbackNeedsAttentionCount, getHotelOverdueCount, getOpenRequestsSnapshot } from "./dashboard";
+import { getFeedbackNeedsAttentionCount, getHotelOverdueCount, getOpenOrderCount, getOpenRequestsSnapshot } from "./dashboard";
 import { TICKET_OPEN_STATUSES } from "./tickets";
 
 export type HotelUsage = {
@@ -10,11 +10,13 @@ export type HotelUsage = {
   openFeedbackCount: number;
   overdueTaskCount: number;
   openTicketCount: number;
+  openOrderCount: number;
+  menuItemCount: number;
   lastActivityAt: Date | null;
 };
 
 export async function getHotelUsage(hotelId: string): Promise<HotelUsage> {
-  const [roomCount, staffCount, activeStayCount, requestSnapshot, openFeedbackCount, overdueTaskCount, openTicketCount, lastActivity] =
+  const [roomCount, staffCount, activeStayCount, requestSnapshot, openFeedbackCount, overdueTaskCount, openTicketCount, openOrderCount, menuItemCount, lastActivity] =
     await Promise.all([
       prisma.room.count({ where: { hotelId } }),
       prisma.staffUser.count({ where: { hotelId } }),
@@ -23,6 +25,8 @@ export async function getHotelUsage(hotelId: string): Promise<HotelUsage> {
       getFeedbackNeedsAttentionCount(hotelId),
       getHotelOverdueCount(hotelId),
       prisma.supportTicket.count({ where: { hotelId, status: { in: TICKET_OPEN_STATUSES } } }),
+      getOpenOrderCount(hotelId, null),
+      prisma.menuItem.count({ where: { hotelId } }),
       prisma.stayActivity.findFirst({ where: { stay: { hotelId } }, orderBy: { createdAt: "desc" }, select: { createdAt: true } }),
     ]);
 
@@ -34,6 +38,8 @@ export async function getHotelUsage(hotelId: string): Promise<HotelUsage> {
     openFeedbackCount,
     overdueTaskCount,
     openTicketCount,
+    openOrderCount,
+    menuItemCount,
     lastActivityAt: lastActivity?.createdAt ?? null,
   };
 }

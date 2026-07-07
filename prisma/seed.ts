@@ -67,6 +67,7 @@ async function main() {
   const contentAdminPw = "content123";
   const platformAdminPw = "platform123";
   const maintenancePw = "maintenance123";
+  const restaurantPw = "restaurant123";
 
   const managerUser = await prisma.staffUser.create({
     data: { hotelId: hotel.id, name: "Morgan Ellis", email: "manager@seaside.test", role: "MANAGER", passwordHash: await hashPassword(managerPw) },
@@ -85,6 +86,9 @@ async function main() {
   });
   const maintenanceUser = await prisma.staffUser.create({
     data: { hotelId: hotel.id, name: "Jordan Lee", email: "maintenance@seaside.test", role: "MAINTENANCE", passwordHash: await hashPassword(maintenancePw) },
+  });
+  const restaurantUser = await prisma.staffUser.create({
+    data: { hotelId: hotel.id, name: "Nadia Khan", email: "restaurant@seaside.test", role: "RESTAURANT", passwordHash: await hashPassword(restaurantPw) },
   });
 
   const room204 = await prisma.room.findFirstOrThrow({ where: { hotelId: hotel.id, number: "204" } });
@@ -289,6 +293,71 @@ async function main() {
     },
   });
 
+  // ── Stage 12: menu items + guest orders (Seaside) ────────────────────────
+  const [waterItem, , toothbrushItem, coffeeItem, sandwichItem] = await Promise.all([
+    prisma.menuItem.create({ data: { hotelId: hotel.id, name: "Bottled water (500ml)", category: "MINIBAR", department: "RESTAURANT", description: "Chilled still water.", price: 3.5, sortOrder: 0 } }),
+    prisma.menuItem.create({ data: { hotelId: hotel.id, name: "Extra towels", category: "HOUSEKEEPING_ITEMS", department: "HOUSEKEEPING", description: "Two fresh bath towels.", price: 0, complimentary: true, sortOrder: 1 } }),
+    prisma.menuItem.create({ data: { hotelId: hotel.id, name: "Toothbrush kit", category: "TOILETRIES", department: "HOUSEKEEPING", description: "Toothbrush + travel-size toothpaste.", price: 0, complimentary: true, sortOrder: 2 } }),
+    prisma.menuItem.create({ data: { hotelId: hotel.id, name: "Coffee/tea refill", category: "DRINKS", department: "RESTAURANT", description: "A pot of coffee or tea, your choice.", price: 5, sortOrder: 3 } }),
+    prisma.menuItem.create({ data: { hotelId: hotel.id, name: "Club sandwich", category: "ROOM_SERVICE", department: "RESTAURANT", description: "Chicken, bacon, lettuce, tomato, fries.", price: 16.5, sortOrder: 4 } }),
+    prisma.menuItem.create({ data: { hotelId: hotel.id, name: "Minibar refill (assorted snacks)", category: "MINIBAR", department: "RESTAURANT", description: "Chips, chocolate, nuts.", price: 8, sortOrder: 5 } }),
+  ]);
+
+  // Open order on the active stay: room service + minibar, accepted, staff reply + internal note
+  await prisma.guestOrder.create({
+    data: {
+      hotelId: hotel.id, stayId: activeStay.id, guestProfileId: activeGuest.id,
+      status: "ACCEPTED", paymentMethod: "CHARGE_TO_ROOM",
+      instructions: "Room service please, no mayo on the sandwich.",
+      totalAmount: sandwichItem.price * 1 + waterItem.price * 2, currency: "AUD",
+      createdAt: minsAgo(40), updatedAt: minsAgo(5),
+      lines: {
+        create: [
+          { menuItemId: sandwichItem.id, itemName: sandwichItem.name, department: sandwichItem.department, unitPrice: sandwichItem.price, currency: "AUD", quantity: 1, lineTotal: sandwichItem.price * 1 },
+          { menuItemId: waterItem.id, itemName: waterItem.name, department: waterItem.department, unitPrice: waterItem.price, currency: "AUD", quantity: 2, lineTotal: waterItem.price * 2 },
+        ],
+      },
+      messages: {
+        create: [
+          { author: "STAFF", authorName: restaurantUser.name, body: "On its way! Should arrive within 20 minutes.", createdAt: minsAgo(5) },
+          { author: "STAFF", authorName: restaurantUser.name, body: "Kitchen running slightly behind — give the guest a heads up if it passes 20 min.", internal: true, createdAt: minsAgo(4) },
+        ],
+      },
+    },
+  });
+  await prisma.stayActivity.createMany({
+    data: [
+      { stayId: activeStay.id, type: "ORDER_CREATED", message: "Room service order placed", actor: "Jamie Fox", createdAt: minsAgo(40) },
+      { stayId: activeStay.id, type: "ORDER_STATUS", message: "Order accepted", actor: "Nadia Khan", createdAt: minsAgo(35) },
+      { stayId: activeStay.id, type: "ORDER_REPLY", message: "Staff replied to an order", actor: "Nadia Khan", createdAt: minsAgo(5) },
+    ],
+  });
+
+  // Completed order on the past stay: complimentary toothbrush kit + coffee refill
+  await prisma.guestOrder.create({
+    data: {
+      hotelId: hotel.id, stayId: pastStay.id, guestProfileId: pastGuest.id,
+      status: "COMPLETED", paymentMethod: "PAY_AT_RECEPTION",
+      totalAmount: toothbrushItem.price * 1 + coffeeItem.price * 1, currency: "AUD",
+      createdAt: daysFromNow(-3), updatedAt: daysFromNow(-2),
+      lines: {
+        create: [
+          { menuItemId: toothbrushItem.id, itemName: toothbrushItem.name, department: toothbrushItem.department, unitPrice: toothbrushItem.price, currency: "AUD", quantity: 1, lineTotal: toothbrushItem.price * 1 },
+          { menuItemId: coffeeItem.id, itemName: coffeeItem.name, department: coffeeItem.department, unitPrice: coffeeItem.price, currency: "AUD", quantity: 1, lineTotal: coffeeItem.price * 1 },
+        ],
+      },
+      messages: {
+        create: [{ author: "STAFF", authorName: restaurantUser.name, body: "Delivered to your room, enjoy!", createdAt: daysFromNow(-3) }],
+      },
+    },
+  });
+  await prisma.stayActivity.createMany({
+    data: [
+      { stayId: pastStay.id, type: "ORDER_CREATED", message: "Amenity order placed", actor: "Priya Nair", createdAt: daysFromNow(-3) },
+      { stayId: pastStay.id, type: "ORDER_COMPLETED", message: "Order marked completed", actor: "Alex Reed", createdAt: daysFromNow(-2) },
+    ],
+  });
+
   // ── Second demo hotel: multi-hotel isolation + limit/feature-flag demo ──
   const harborSlug = "harborview";
   await prisma.hotel.deleteMany({ where: { slug: harborSlug } });
@@ -316,8 +385,9 @@ async function main() {
       onboardingHotelCreated: true,
       onboardingRoomsAdded: true,
       onboardingStaffAdded: true,
-      // Guide intentionally left disabled to demo feature-flag enforcement.
+      // Guide and guest ordering intentionally left disabled to demo feature-flag enforcement.
       featureGuideEnabled: false,
+      featureGuestOrderingEnabled: false,
       rooms: {
         create: [
           { number: "1", type: "Studio" },
@@ -370,6 +440,7 @@ async function main() {
   console.log("    Content Admin  content@seaside.test  / " + contentAdminPw + " (content edit only)");
   console.log("    Platform Admin platform@seaside.test / " + platformAdminPw + " (all requests, content edit, feedback)");
   console.log("    Maintenance    maintenance@seaside.test / " + maintenancePw + " (maintenance requests only)");
+  console.log("    Restaurant     restaurant@seaside.test  / " + restaurantPw + " (room service/minibar/drinks/snacks orders only)");
   console.log("");
   console.log("  Past stay: Priya Nair, room 101 (checked out) with a completed request.");
   console.log("  Feedback: 1 acknowledged (needs attention) + 1 resolved.");
@@ -378,12 +449,13 @@ async function main() {
   console.log("         1 due-soon feedback item (Morgan Ellis).");
   console.log("  Platform CRM: Seaside on Growth plan (30 rooms / 12 staff), 1 paid + 1 sent invoice,");
   console.log("                1 open billing query, 1 CRM note, 1 in-progress support ticket.");
+  console.log("  Ordering: 6 menu items, 1 accepted room-service order (active stay), 1 completed order (past stay).");
   console.log("");
   console.log("  Second demo hotel:  /g/harborview");
   console.log("    Room 1  ·  access code: " + harborCode + "  (active stay)");
   console.log("    Manager    manager@harborview.test   / " + harborManagerPw);
   console.log("    Reception  reception@harborview.test / " + harborReceptionPw);
-  console.log("    Starter plan trial, 2/5 rooms used, 2/3 staff used, guest guide feature disabled (demo).");
+  console.log("    Starter plan trial, 2/5 rooms used, 2/3 staff used, guest guide + guest ordering disabled (demo).");
   console.log("────────────────────────────────────────\n");
 }
 

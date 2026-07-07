@@ -19,6 +19,7 @@ export type HotelCrmValues = {
   churnReason: string; internalNotes: string;
   featureGuestRequestsEnabled: boolean; featureFeedbackEnabled: boolean; featureGuideEnabled: boolean;
   featureBrandingEnabled: boolean; featureStaffTasksEnabled: boolean; featureSupportTicketsEnabled: boolean;
+  featureGuestOrderingEnabled: boolean;
   onboardingHotelCreated: boolean; onboardingRoomsAdded: boolean; onboardingStaffAdded: boolean;
   onboardingBrandingUploaded: boolean; onboardingGuideCompleted: boolean; onboardingQrReady: boolean;
   onboardingManagerTrained: boolean; onboardingGoLive: boolean;
@@ -31,6 +32,7 @@ const FEATURE_FLAG_FIELDS: { key: keyof HotelCrmValues; label: string }[] = [
   { key: "featureBrandingEnabled", label: "Branding enabled" },
   { key: "featureStaffTasksEnabled", label: "Staff tasks enabled" },
   { key: "featureSupportTicketsEnabled", label: "Support tickets enabled" },
+  { key: "featureGuestOrderingEnabled", label: "Guest ordering enabled" },
 ];
 
 export default function HotelCrmForm({ hotelId, hotel }: { hotelId: string; hotel: HotelCrmValues }) {

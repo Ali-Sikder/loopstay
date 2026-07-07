@@ -1,4 +1,4 @@
-# Loomstay — Stages 1–11
+# Loomstay — Stages 1–12
 
 Branded digital concierge and hotel operations portal.
 
@@ -16,7 +16,9 @@ Branded digital concierge and hotel operations portal.
 - **Stage 9** — real branding, theme, and image upload.
 - **Stage 10** — platform CRM and multi-hotel admin.
 - **Stage 11** — subscriptions, billing, invoices, plan limits, feature
-  access, and hotel support tickets (this release).
+  access, and hotel support tickets.
+- **Stage 12** — guest ordering: room service, minibar, and amenities
+  (this release).
 
 ## Stage 3 — what's new
 
@@ -223,6 +225,54 @@ Branded digital concierge and hotel operations portal.
   log, real Stripe/card payments, PDF invoices, and a room-service feature
   flag — all called out as optional/out-of-scope for this pass.
 
+## Stage 12 — what's new
+
+- **`MenuItem`, `GuestOrder`, `GuestOrderLine`, `GuestOrderMessage`**
+  (migration `stage12_guest_ordering`) — guests order room service,
+  minibar, drinks, snacks, and amenity items from a per-hotel menu.
+  `GuestOrderLine` snapshots item name/price/department at order time (not
+  a live join to `MenuItem`), so a later price change or item deletion
+  never rewrites a past order's history.
+- **`featureGuestOrderingEnabled`** (default **on**, same convention as
+  every other Stage 11 flag) — replaces the "Coming soon: In-room dining"
+  placeholder that's been on the guest portal since Stage 1 with a real
+  ordering tile, enforced the same three ways as every other flag: hidden
+  portal tile, blocked direct guest page, 403'd guest POST route.
+- **Guest ordering** — `/g/[hotelSlug]/orders`: browse available items,
+  build a cart with quantities, add special instructions, choose a payment
+  method (**no real payment processing** — charge to room / pay at
+  reception / cash-card manual / complimentary), submit, and track status.
+  Order detail (`/g/[hotelSlug]/orders/[orderId]`) shows staff public
+  replies; internal notes are filtered out server-side, same as
+  `GuestRequest`/`GuestFeedback`/`SupportTicket`.
+- **Staff menu management** — `/staff/menu` (+ `/items/new`,
+  `/items/[itemId]`), reusing Stage 5's `canViewContent`/`canEditContent`
+  permissions verbatim (menu items are "content" the same way branding is).
+  Items have name, category, description, price, currency,
+  available/complimentary flags, department owner, sort order, and an
+  optional image — uploaded via the same `saveUploadedImage` helper Stage 9
+  built, unchanged.
+- **Staff order inbox** — `/staff/orders` (+ `/[orderId]`), department-
+  routed by the new `ORDER_ROLES`/`visibleOrderDepartments`/
+  `canActOnOrder` in `staff-session.ts` (mirrors Stage 3's
+  `visibleRequestTypes`/`canActOnRequest`): Manager/Reception/Platform
+  Admin see every order; Restaurant/Housekeeping/Maintenance only see
+  orders containing at least one line item owned by their department — a
+  mixed-department order (e.g. a sandwich + a toothbrush kit) is visible to
+  both. Content Admin has no order access. Reply, internal note, and
+  status controls mirror `StaffRequestPanel` exactly.
+- **New `RESTAURANT` staff role** — a plain string value like every other
+  role, no schema change; seeded as `restaurant@seaside.test`.
+- **Dashboard, stay report, timeline** — an "Open orders" tile (role + flag
+  gated), an Orders section on the stay detail report, and four new
+  `StayActivity` types: `ORDER_CREATED`, `ORDER_STATUS`, `ORDER_REPLY`,
+  `ORDER_COMPLETED`.
+- **Platform CRM** — hotel detail/usage gains "Open orders" and "Menu
+  items" counts and the new flag in the feature checklist. No order-
+  processing UI was added under `/staff/platform/**` — orders are only
+  ever reachable through `/staff/orders`, scoped by the signed-in staff
+  member's own hotel, same as every other Stage 1–9 staff page.
+
 ## Setup
 
 Requires Node 18+.
@@ -239,6 +289,7 @@ npx prisma migrate dev --name stage8_staff_tasks      # assignment + due fields
 npx prisma migrate dev --name stage9_branding_uploads # secondaryColor + HotelGalleryImage
 npx prisma migrate dev --name stage10_platform_crm     # hotel CRM fields, feature flags, onboarding, HotelCrmNote
 npx prisma migrate dev --name stage11_billing_support  # HotelSubscription, Invoice, BillingQuery, SupportTicket(+Message)
+npx prisma migrate dev --name stage12_guest_ordering   # MenuItem, GuestOrder(+Line/Message), featureGuestOrderingEnabled
 npm run db:seed
 npm run dev
 ```
@@ -264,6 +315,7 @@ All seeded staff sign in at `/staff/login` for hotel `seaside`:
 | Maintenance | `maintenance@seaside.test` | `maintenance123` | maintenance requests only |
 | Content Admin | `content@seaside.test` | `content123` | content + guide edit only |
 | Platform Admin | `platform@seaside.test` | `platform123` | everything |
+| Restaurant | `restaurant@seaside.test` | `restaurant123` | room service/minibar/drinks/snacks orders only |
 
 The guest portal is at `/g/seaside`, room `204`, with the access code printed
 by `npm run db:seed`.
@@ -276,10 +328,11 @@ by `npm run db:seed`.
 | Reception | `reception@harborview.test` | `reception123` | Harbor View Inn only |
 
 Guest portal at `/g/harborview`, room `1`, access code printed by
-`npm run db:seed`. Its guest guide feature flag is deliberately off — a live
-demo of Stage 11 feature-flag enforcement. Starter plan trial with a 5-room /
-3-staff limit (2 rooms / 2 staff already seeded, so there's headroom to test
-hitting the limit from `/staff/platform`).
+`npm run db:seed`. Its guest guide **and** guest ordering feature flags are
+deliberately off — a live demo of Stage 11/12 feature-flag enforcement.
+Starter plan trial with a 5-room / 3-staff limit (2 rooms / 2 staff already
+seeded, so there's headroom to test hitting the limit from
+`/staff/platform`).
 
 ## Test the Stage 3 flow
 
@@ -464,6 +517,50 @@ hitting the limit from `/staff/platform`).
 11. **Billing overview** — `/staff/platform/billing` shows active MRR,
     overdue invoice count, and rolls up every hotel's subscription.
 
+## Test the Stage 12 flow
+
+1. **Guest browses and orders** — sign in at `/g/seaside` as the seeded
+   guest, open **Order room service & amenities** from the portal, add a
+   couple of items (mix a Restaurant-owned item like the club sandwich with
+   a Housekeeping-owned item like extra towels), add an instruction, pick a
+   payment method, and place the order.
+2. **Guest tracks status** — the new order appears under "Your orders";
+   open it to see the thread and total.
+3. **Reception/Manager see everything** — sign in as
+   `reception@seaside.test` or `manager@seaside.test`, open **Orders**: the
+   new order (and the seeded ones) are listed.
+4. **Restaurant sees its department only** — sign in as
+   `restaurant@seaside.test` / `restaurant123`: the mixed order and the
+   seeded room-service order both appear (they contain a Restaurant-owned
+   line); a Housekeeping-only order would not.
+5. **Housekeeping sees its department only** — sign in as
+   `housekeeping@seaside.test`: the same mixed order appears (it has a
+   Housekeeping-owned line too — each department sees its own part of a
+   shared order); Maintenance would see neither unless an item is
+   department `MAINTENANCE`.
+6. **Reply, internal note, status** — open the order as Restaurant staff,
+   send a public reply, add an internal note, and update the status; a
+   reply on a `NEW` order auto-advances it to `ACCEPTED`.
+7. **Guest sees the reply, not the note** — back in the guest's order
+   thread, the staff reply appears; the internal note does not.
+8. **Menu management** — sign in as Manager or `content@seaside.test`,
+   open **Menu**, edit an item's price/availability, or add a new one
+   (`/staff/menu/items/new`) with an image upload.
+9. **Stay report + dashboard** — the stay detail page for the active stay
+   lists the new order under Orders and records `ORDER_CREATED`/
+   `ORDER_STATUS`/`ORDER_REPLY` on the timeline; the dashboard shows an
+   "Open orders" tile for any role that can view orders.
+10. **Feature flag blocks ordering** — Harbor View Inn has
+    `featureGuestOrderingEnabled` off: its portal has no ordering tile,
+    `/g/harborview/orders` shows "not available", and `POST
+    /api/guest/orders` returns 403 if called directly.
+11. **Platform CRM** — a hotel's detail page under `/staff/platform/hotels`
+    shows "Open orders" and "Menu items" counts, and the ordering flag is
+    listed alongside the other feature toggles.
+12. **Nothing else broke** — requests, feedback, guide, tasks, branding,
+    platform CRM, billing, and support tickets all still work exactly as
+    in Stage 1–11.
+
 ## Verify
 
 ```bash
@@ -480,7 +577,11 @@ system (no subtasks, no time tracking, no recurring tasks). Stage 9 image
 uploads are local-disk storage for the demo (`public/uploads/`), not a cloud
 object store — a real deployment would need one. Stage 10/11's Platform CRM
 is deliberately minimal too: no platform action audit log, no real Stripe/
-card payment processing, no PDF invoice generation, and no room-service
-feature flag/page (room service itself is still out of scope). Also not in
-scope: dining/food ordering, payments, PMS, digital keys, native app,
-WhatsApp, bookings, or AI concierge.
+card payment processing, and no PDF invoice generation. Stage 12's ordering
+is real (room service, minibar, amenities) but payment is still manual —
+charge to room / pay at reception / cash-card manual / complimentary only,
+no card capture; also no order assignment to a specific staff member, no
+refunds/partial cancellation, no inventory/stock counts, and no
+order-processing UI inside Platform CRM (orders stay hotel-scoped under
+`/staff/orders`). Also not in scope: payments, PMS, digital keys, native
+app, WhatsApp, bookings, or AI concierge.

@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
-import { getStaffSession, canViewStays, canViewRequests, canViewFeedback, visibleRequestTypes } from "@/lib/staff-session";
-import { getDueCheckouts, getOpenRequestsSnapshot, getFeedbackNeedsAttentionCount, getMyTaskSummary, getHotelOverdueCount, formatAge } from "@/lib/dashboard";
+import { prisma } from "@/lib/prisma";
+import { getStaffSession, canViewStays, canViewRequests, canViewFeedback, canViewOrders, visibleRequestTypes, visibleOrderDepartments } from "@/lib/staff-session";
+import { getDueCheckouts, getOpenRequestsSnapshot, getFeedbackNeedsAttentionCount, getMyTaskSummary, getHotelOverdueCount, getOpenOrderCount, formatAge } from "@/lib/dashboard";
 import { formatDate } from "@/lib/stays";
 import { TYPE_LABEL, PRIORITY_LABEL, PRIORITY_BADGE } from "@/lib/requests";
 import { canAssign } from "@/lib/tasks";
@@ -33,12 +34,16 @@ export default async function StaffDashboardPage() {
   const showTasks = showRequests || showFeedback;
   const showHotelOverdue = canAssign(session.role);
   const allowedTypes = visibleRequestTypes(session.role);
-  const [stays, requests, feedbackNeedsAttention, myTasks, hotelOverdueCount] = await Promise.all([
+  const hotel = await prisma.hotel.findUnique({ where: { id: session.hotelId }, select: { featureGuestOrderingEnabled: true } });
+  const showOrders = canViewOrders(session.role) && !!hotel?.featureGuestOrderingEnabled;
+  const allowedDepartments = visibleOrderDepartments(session.role);
+  const [stays, requests, feedbackNeedsAttention, myTasks, hotelOverdueCount, openOrderCount] = await Promise.all([
     showStays ? getDueCheckouts(session.hotelId) : null,
     showRequests ? getOpenRequestsSnapshot(session.hotelId, allowedTypes) : null,
     showFeedback ? getFeedbackNeedsAttentionCount(session.hotelId) : null,
     showTasks ? getMyTaskSummary(session.hotelId, session.id) : null,
     showHotelOverdue ? getHotelOverdueCount(session.hotelId) : null,
+    showOrders ? getOpenOrderCount(session.hotelId, allowedDepartments) : null,
   ]);
 
   return (
@@ -98,6 +103,13 @@ export default async function StaffDashboardPage() {
         <section className="mt-8">
           <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-rose-600">Feedback</h2>
           <Tile label="Needs attention" value={feedbackNeedsAttention} tone="text-rose-600" />
+        </section>
+      ) : null}
+
+      {openOrderCount !== null ? (
+        <section className="mt-8">
+          <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-emerald-600">Orders</h2>
+          <Tile label="Open orders" value={openOrderCount} tone="text-emerald-600" />
         </section>
       ) : null}
 

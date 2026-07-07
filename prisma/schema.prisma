@@ -10,6 +10,7 @@
 // Stage 9: real branding, theme, and image upload
 // Stage 10: platform CRM + multi-hotel admin
 // Stage 11: subscriptions, billing, invoices, plan limits, feature access, support tickets
+// Stage 12: guest ordering, room service, minibar, amenities
 
 generator client {
   provider = "prisma-client-js"
@@ -62,6 +63,7 @@ model Hotel {
   featureBrandingEnabled       Boolean @default(true)
   featureStaffTasksEnabled     Boolean @default(true)
   featureSupportTicketsEnabled Boolean @default(true)
+  featureGuestOrderingEnabled  Boolean @default(true)
 
   // ── Stage 11: onboarding checklist ────────────────────────────
   onboardingHotelCreated     Boolean @default(false)
@@ -86,6 +88,8 @@ model Hotel {
   invoices       Invoice[]
   billingQueries BillingQuery[]
   supportTickets SupportTicket[]
+  menuItems      MenuItem[]
+  orders         GuestOrder[]
 }
 
 model Room {
@@ -114,6 +118,7 @@ model GuestProfile {
   stays    Stay[]
   requests GuestRequest[]
   feedback GuestFeedback[]
+  orders   GuestOrder[]
 
   @@unique([hotelId, email])
   @@unique([hotelId, phone])
@@ -138,6 +143,7 @@ model Stay {
   activities   StayActivity[]
   requests     GuestRequest[]
   feedback     GuestFeedback[]
+  orders       GuestOrder[]
 
   @@index([hotelId, status])
 }
@@ -401,4 +407,82 @@ model SupportTicketMessage {
   ticket SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
 
   @@index([ticketId, createdAt])
+}
+
+// ── Stage 12 models ────────────────────────────────────────────
+model MenuItem {
+  id            String   @id @default(cuid())
+  hotelId       String
+  name          String
+  category      String   @default("OTHER")
+  description   String?
+  price         Float
+  currency      String   @default("AUD")
+  available     Boolean  @default(true)
+  complimentary Boolean  @default(false)
+  imageUrl      String?
+  sortOrder     Int      @default(0)
+  department    String   @default("OTHER")
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  hotel      Hotel            @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+  orderLines GuestOrderLine[]
+
+  @@index([hotelId, category])
+  @@index([hotelId, available])
+}
+
+model GuestOrder {
+  id             String   @id @default(cuid())
+  hotelId        String
+  stayId         String
+  guestProfileId String
+  status         String   @default("NEW")
+  paymentMethod  String   @default("CHARGE_TO_ROOM")
+  instructions   String?
+  totalAmount    Float    @default(0)
+  currency       String   @default("AUD")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  hotel        Hotel               @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+  stay         Stay                @relation(fields: [stayId], references: [id], onDelete: Cascade)
+  guestProfile GuestProfile        @relation(fields: [guestProfileId], references: [id], onDelete: Cascade)
+  lines        GuestOrderLine[]
+  messages     GuestOrderMessage[]
+
+  @@index([hotelId, status])
+  @@index([stayId])
+}
+
+model GuestOrderLine {
+  id         String  @id @default(cuid())
+  orderId    String
+  menuItemId String?
+  itemName   String
+  department String  @default("OTHER")
+  unitPrice  Float
+  currency   String  @default("AUD")
+  quantity   Int     @default(1)
+  lineTotal  Float
+
+  order    GuestOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  menuItem MenuItem?  @relation(fields: [menuItemId], references: [id], onDelete: SetNull)
+
+  @@index([orderId])
+}
+
+model GuestOrderMessage {
+  id         String   @id @default(cuid())
+  orderId    String
+  author     String
+  authorName String
+  body       String
+  internal   Boolean  @default(false)
+  createdAt  DateTime @default(now())
+
+  order GuestOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId, createdAt])
 }

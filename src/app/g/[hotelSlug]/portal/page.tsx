@@ -21,6 +21,7 @@ export default async function PortalPage({ params }: { params: { hotelSlug: stri
       wifiInfo: true, parkingInfo: true, breakfastInfo: true, checkoutInfo: true, emergencyInfo: true,
       galleryImages: { orderBy: { sortOrder: "asc" }, select: { id: true, url: true } },
       featureGuestRequestsEnabled: true, featureFeedbackEnabled: true, featureGuideEnabled: true,
+      featureGuestOrderingEnabled: true,
     },
   });
 
@@ -134,14 +135,15 @@ export default async function PortalPage({ params }: { params: { hotelSlug: stri
         </section>
       ) : null}
 
-      <section className="mt-6">
-        <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-500">Coming soon</h2>
-        <div className="grid grid-cols-2 gap-3 text-sm">
-          {["In-room dining"].map((label) => (
-            <div key={label} className="rounded-xl border border-dashed border-slate-300 bg-white/60 p-4 text-slate-400">{label}</div>
-          ))}
-        </div>
-      </section>
+      {hotel?.featureGuestOrderingEnabled ? (
+        <section className="mt-6">
+          <Link href={`/g/${params.hotelSlug}/orders`}
+            className="block rounded-xl bg-brand/10 p-4 transition hover:bg-brand/20">
+            <p className="font-medium text-brand">Order room service &amp; amenities</p>
+            <p className="mt-1 text-sm text-brand/80">Food, drinks, minibar, towels, toiletries &amp; more</p>
+          </Link>
+        </section>
+      ) : null}
 
       <div className="mt-8"><LogoutButton hotelSlug={params.hotelSlug} /></div>
     </main>

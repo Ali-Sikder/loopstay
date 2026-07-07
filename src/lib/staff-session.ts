@@ -70,3 +70,34 @@ export function canViewFeedback(role: Role): boolean { return FEEDBACK_ROLES.inc
 
 // ── Stage 10: platform CRM access ────────────────────────────────
 export function canAccessPlatform(role: Role): boolean { return role === "PLATFORM_ADMIN"; }
+
+// ── Stage 12: guest ordering access ──────────────────────────────
+export const ORDER_ROLES: Role[] = [
+  "MANAGER", "RECEPTION", "PLATFORM_ADMIN", "RESTAURANT", "HOUSEKEEPING", "MAINTENANCE",
+];
+export function canViewOrders(role: Role): boolean { return ORDER_ROLES.includes(role); }
+
+/**
+ * Which order-item departments a role may see/act on.
+ * null = all departments (reception / manager / platform admin).
+ */
+export function visibleOrderDepartments(role: Role): string[] | null {
+  switch (role) {
+    case "MANAGER":
+    case "PLATFORM_ADMIN":
+    case "RECEPTION":
+      return null;
+    case "RESTAURANT":
+      return ["RESTAURANT"];
+    case "HOUSEKEEPING":
+      return ["HOUSEKEEPING"];
+    case "MAINTENANCE":
+      return ["MAINTENANCE"];
+    default:
+      return [];
+  }
+}
+export function canActOnOrder(role: Role, lineDepartments: string[]): boolean {
+  const allowed = visibleOrderDepartments(role);
+  return allowed === null || lineDepartments.some((d) => allowed.includes(d));
+}

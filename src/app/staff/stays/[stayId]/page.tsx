@@ -5,6 +5,8 @@ import { getStaffSession, canViewStays } from "@/lib/staff-session";
 import { stayAccess, ACCESS_BADGE, ACCESS_LABEL, formatDate } from "@/lib/stays";
 import { TYPE_LABEL, STATUS_LABEL, STATUS_BADGE, PRIORITY_BADGE, PRIORITY_LABEL } from "@/lib/requests";
 import { CATEGORY_LABEL, FEEDBACK_STATUS_LABEL, FEEDBACK_STATUS_BADGE, ratingStars } from "@/lib/feedback";
+import { ORDER_STATUS_LABEL, ORDER_STATUS_BADGE } from "@/lib/orders";
+import { formatCurrency } from "@/lib/billing";
 import CheckoutButton from "./CheckoutButton";
 
 const ACTIVITY_LABEL: Record<string, string> = {
@@ -14,6 +16,8 @@ const ACTIVITY_LABEL: Record<string, string> = {
   FEEDBACK_SUBMITTED: "Feedback submitted", FEEDBACK_REPLY: "Staff replied to feedback",
   FEEDBACK_STATUS: "Feedback status changed",
   REQUEST_ASSIGNED: "Request assignment updated", FEEDBACK_ASSIGNED: "Feedback assignment updated",
+  ORDER_CREATED: "Order placed", ORDER_STATUS: "Order status changed",
+  ORDER_REPLY: "Staff replied to an order", ORDER_COMPLETED: "Order completed",
 };
 
 export default async function StayDetailPage({ params }: { params: { stayId: string } }) {
@@ -30,6 +34,7 @@ export default async function StayDetailPage({ params }: { params: { stayId: str
       activities: { orderBy: { createdAt: "desc" } },
       requests: { orderBy: { createdAt: "desc" } },
       feedback: { orderBy: { createdAt: "desc" } },
+      orders: { orderBy: { createdAt: "desc" } },
     },
   });
   if (!stay) notFound();
@@ -48,6 +53,7 @@ export default async function StayDetailPage({ params }: { params: { stayId: str
     { label: "Total stays", value: String(stay.guestProfile.totalStays) },
     { label: "Requests", value: String(stay.requests.length) },
     { label: "Feedback", value: String(stay.feedback.length) },
+    { label: "Orders", value: String(stay.orders.length) },
   ];
 
   return (
@@ -111,6 +117,27 @@ export default async function StayDetailPage({ params }: { params: { stayId: str
                     <span className="text-xs text-slate-400">{formatDate(f.createdAt)}</span>
                   </div>
                   <span className={`rounded-full border px-2 py-0.5 text-xs font-medium ${FEEDBACK_STATUS_BADGE[f.status]}`}>{FEEDBACK_STATUS_LABEL[f.status]}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section className="mt-6">
+        <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-500">Orders ({stay.orders.length})</h2>
+        {stay.orders.length === 0 ? (
+          <p className="text-sm text-slate-400">No orders for this stay.</p>
+        ) : (
+          <ul className="space-y-2">
+            {stay.orders.map((o) => (
+              <li key={o.id}>
+                <Link href={`/staff/orders/${o.id}`} className="flex items-center justify-between rounded-xl border border-slate-200 bg-white p-3 transition hover:border-slate-300 hover:shadow-sm">
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm font-medium">{formatCurrency(o.totalAmount, o.currency)}</span>
+                    <span className="text-xs text-slate-400">{formatDate(o.createdAt)}</span>
+                  </div>
+                  <span className={`rounded-full border px-2 py-0.5 text-xs font-medium ${ORDER_STATUS_BADGE[o.status]}`}>{ORDER_STATUS_LABEL[o.status]}</span>
                 </Link>
               </li>
             ))}

@@ -49,6 +49,7 @@ export default async function HotelDetailPage({ params }: { params: { hotelId: s
     featureGuestRequestsEnabled: hotel.featureGuestRequestsEnabled, featureFeedbackEnabled: hotel.featureFeedbackEnabled,
     featureGuideEnabled: hotel.featureGuideEnabled, featureBrandingEnabled: hotel.featureBrandingEnabled,
     featureStaffTasksEnabled: hotel.featureStaffTasksEnabled, featureSupportTicketsEnabled: hotel.featureSupportTicketsEnabled,
+    featureGuestOrderingEnabled: hotel.featureGuestOrderingEnabled,
     onboardingHotelCreated: hotel.onboardingHotelCreated, onboardingRoomsAdded: hotel.onboardingRoomsAdded,
     onboardingStaffAdded: hotel.onboardingStaffAdded, onboardingBrandingUploaded: hotel.onboardingBrandingUploaded,
     onboardingGuideCompleted: hotel.onboardingGuideCompleted, onboardingQrReady: hotel.onboardingQrReady,
@@ -128,6 +129,14 @@ export default async function HotelDetailPage({ params }: { params: { hotelId: s
         <div className="bg-white p-4">
           <dt className="text-xs font-medium uppercase tracking-wide text-slate-400">Open tickets</dt>
           <dd className="mt-1 text-sm text-slate-800">{usage.openTicketCount}</dd>
+        </div>
+        <div className="bg-white p-4">
+          <dt className="text-xs font-medium uppercase tracking-wide text-slate-400">Open orders</dt>
+          <dd className="mt-1 text-sm text-slate-800">{usage.openOrderCount}</dd>
+        </div>
+        <div className="bg-white p-4">
+          <dt className="text-xs font-medium uppercase tracking-wide text-slate-400">Menu items</dt>
+          <dd className="mt-1 text-sm text-slate-800">{usage.menuItemCount}</dd>
         </div>
         <div className="bg-white p-4">
           <dt className="text-xs font-medium uppercase tracking-wide text-slate-400">Last activity</dt>
