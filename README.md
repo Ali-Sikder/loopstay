@@ -1,4 +1,4 @@
-# Loomstay — Stages 1–13
+# Loomstay — Stages 1–14
 
 Branded digital concierge and hotel operations portal.
 
@@ -17,8 +17,42 @@ Branded digital concierge and hotel operations portal.
 - **Stage 10** — platform CRM and multi-hotel admin.
 - **Stage 11** — subscriptions, billing, invoices, plan limits, feature
   access, and hotel support tickets.
-- **Stage 12** — guest ordering: room service, minibar, and amenities
-  (this release).
+- **Stage 12** — guest ordering: room service, minibar, and amenities.
+- **Stage 13** — professional UI and design system.
+- **Stage 14** — sellable-MVP cleanup + **separation of the Loomstay
+  back office from hotel staff logins** (this release).
+
+## Two separate logins: hotel staff vs Loomstay back office
+
+Loomstay now has two completely separate portals. This separation was added
+so Loomstay's internal CRM/back-office is not mixed with hotel staff
+accounts.
+
+**1. Hotel Staff Portal — `/staff/login`**
+
+Used by hotel users only: Manager, Reception, Housekeeping, Maintenance,
+Restaurant, and Content Admin. Hotel staff can only access their own hotel,
+and hotel staff **cannot** access the Loomstay admin/back-office CRM — there
+is no platform link anywhere in the hotel UI, and a hotel staff session is
+rejected by every back-office page and API.
+
+**2. Loomstay Back Office / Admin Portal — `/platform/login`**
+
+Used only by Loomstay's internal team (backend/admin users). Routes:
+`/platform` (dashboard), `/platform/hotels`, `/platform/tickets`,
+`/platform/billing`, `/platform/invoices`, `/platform/billing-queries`.
+Back-office users live in a separate `PlatformUser` table, sign in through a
+separate login API (`/api/platform/login`), and get a separate platform
+session cookie. Admin users do not belong to any hotel.
+
+**What changed from earlier stages:**
+
+- The old `/staff/platform` area has been **removed** (it now 404s).
+- The Platform/Admin CRM is no longer part of hotel staff login.
+- The platform CRM is invisible to hotels: hotel managers cannot see any
+  platform admin links, and there is no `PLATFORM_ADMIN` hotel role anymore.
+- Platform users cannot access the hotel staff dashboard unless they also
+  have a separate hotel staff account.
 
 ## Stage 3 — what's new
 
@@ -30,7 +64,7 @@ Branded digital concierge and hotel operations portal.
   request and track status; `/g/[hotelSlug]/requests/[requestId]` is a
   two-way message thread (this is the "message reception" channel).
 - **Staff inbox** — `/staff/requests`, split into Open and Resolved, filtered
-  by department: reception / manager / platform admin see everything;
+  by department: reception / manager see everything;
   housekeeping sees housekeeping + amenities; maintenance sees maintenance.
 - **Staff request detail** — `/staff/requests/[requestId]`: full conversation
   (including staff-only internal notes), plus reply, internal note, and
@@ -45,7 +79,7 @@ Branded digital concierge and hotel operations portal.
 ## Stage 4 — what's new
 
 - **`/staff/dashboard`** — new role-aware landing page, shown right after
-  staff sign in. Reception / Manager / Platform Admin see due-checkout count
+  staff sign in. Reception / Manager see due-checkout count
   + list, in-house count, open-requests count by priority (urgent called
   out), oldest open request age, and how many open requests are awaiting a
   staff reply. Housekeeping / Maintenance see the same requests breakdown,
@@ -69,7 +103,7 @@ Branded digital concierge and hotel operations portal.
   reusing the `Hotel` fields already in the schema (name, brand color, logo
   URL, cover image URL, Wi-Fi/parking/breakfast/checkout/emergency info). No
   schema change.
-- **Role split**: Manager, Content Admin, and Platform Admin can edit;
+- **Role split**: Manager and Content Admin can edit;
   Reception can view but not edit; Housekeeping and Maintenance have no
   access at all (no Content link in their nav).
 - **New role: `CONTENT_ADMIN`** — a staff role scoped to hotel content only,
@@ -90,13 +124,13 @@ Branded digital concierge and hotel operations portal.
   filtered out server-side, never sent to the guest.
 - **Staff feedback inbox** — `/staff/feedback` (Needs attention / Resolved),
   `/staff/feedback/[feedbackId]` for the full thread, reply, internal note,
-  and status controls. Manager, Reception, and Platform Admin only — Content
+  and status controls. Manager and Reception only — Content
   Admin, Housekeeping, and Maintenance have no access.
 - **Feedback on the stay report and timeline** — the stay detail page lists
   that stay's feedback and records feedback submitted / staff replied /
   status changed as timeline events.
 - **Dashboard tile** — "Needs attention" feedback count (status new or
-  acknowledged), shown only to Manager, Reception, and Platform Admin.
+  acknowledged), shown only to Manager and Reception.
 
 ## Stage 7 — what's new
 
@@ -105,8 +139,8 @@ Branded digital concierge and hotel operations portal.
   policies / transport / local area / FAQ / emergency / other), and a
   published flag.
 - **`/staff/guide`** — create, edit, and publish/unpublish guide items.
-  Reuses the Stage 5 content permissions: Manager, Content Admin, and
-  Platform Admin can edit; Reception can view only; Housekeeping and
+  Reuses the Stage 5 content permissions: Manager and Content Admin can
+  edit; Reception can view only; Housekeeping and
   Maintenance have no access.
 - **`/g/[hotelSlug]/guide`** — guest-facing hotel guide, grouped by category,
   showing only published items. Linked from the portal alongside Requests
@@ -121,7 +155,7 @@ Branded digital concierge and hotel operations portal.
   so every existing Stage 3–6 request and feedback row keeps working
   unassigned.
 - **Assignment controls** on the staff request and feedback detail pages —
-  Manager, Reception, and Platform Admin can assign or reassign to a staff
+  Manager and Reception can assign or reassign to a staff
   member and/or department, and set a due date/time. Housekeeping and
   Maintenance see their assignment read-only; they still act on requests in
   their own department exactly as before (unchanged from Stage 3).
@@ -133,7 +167,7 @@ Branded digital concierge and hotel operations portal.
   request and feedback list pages, and `/staff/tasks`.
 - **Dashboard tiles** — "My tasks" (assigned to me / overdue / due soon) for
   any role that can see requests or feedback; a hotel-wide "overdue" tile for
-  Manager, Reception, and Platform Admin only.
+  Manager and Reception only.
 - **Assignment activity** — `REQUEST_ASSIGNED` / `FEEDBACK_ASSIGNED` events
   recorded on the stay's `StayActivity` timeline.
 - Guest-facing pages never expose assignment or department details.
@@ -162,21 +196,22 @@ Branded digital concierge and hotel operations portal.
 - **Guest portal** renders the secondary colour (as `--brand-secondary-color`)
   and, when present, a horizontally-scrolling gallery strip — in addition to
   the logo/cover it already rendered from Stage 5.
-- **Same role split as Stage 5** — Manager, Content Admin, and Platform Admin
+- **Same role split as Stage 5** — Manager and Content Admin
   can upload/edit; Reception can view (including uploaded images) but not
   edit; Housekeeping and Maintenance have no Content access at all. No new
   role logic — the upload routes reuse `canEditContent`.
 
 ## Stage 10 — what's new
 
-- **`/staff/platform`** — a new internal CRM area, **PLATFORM_ADMIN-only**:
+- **`/platform`** — the internal CRM (since Stage 14 a fully separate
+  back-office portal — see "Two separate logins" above):
   a dashboard, a hotel list/detail with real business fields (status,
   account health, hotel type, address, website, main contact, lead source,
   sales status, contract signed, last-contacted/next-follow-up/go-live
   dates, churn reason, internal notes — migration `stage10_platform_crm`,
   all nullable so Seaside's existing row is untouched), per-hotel room and
   staff management, and per-hotel CRM notes/follow-ups (`HotelCrmNote`).
-- **Platform Admin can create hotels** (`/staff/platform/hotels/new`,
+- **Back-office users can create hotels** (`/platform/hotels/new`,
   previously only possible via `prisma/seed.ts`), **create rooms/staff for
   any hotel**, and **activate/deactivate a staff login or reset its
   password** (`StaffUser.active`, defaults `true` — a deactivated staff
@@ -186,9 +221,10 @@ Branded digital concierge and hotel operations portal.
   with its guest guide feature flag deliberately turned off as a live demo
   of Stage 11's feature-flag enforcement.
 - **Isolation is unchanged for hotel staff** — every existing Stage 1–9
-  page/route still scopes by `session.hotelId` only; `/staff/platform/**`
+  page/route still scopes by `session.hotelId` only; `/platform/**`
   routes are the only ones that take a `hotelId` from the URL, and they're
-  gated by `canAccessPlatform` (Platform Admin only).
+  gated by the separate back-office (`PlatformUser`) session — a hotel
+  staff session is never accepted there.
 
 ## Stage 11 — what's new
 
@@ -197,7 +233,7 @@ Branded digital concierge and hotel operations portal.
   tables, no existing column touched.
 - **Room and staff limits** — set per hotel on its subscription
   (`roomLimit`/`staffLimit`, nullable = unlimited; `0` is a real hard cap,
-  not unlimited — see `src/lib/limits.ts`). Enforced when Platform Admin
+  not unlimited — see `src/lib/limits.ts`). Enforced when a back-office user
   creates a room or staff user; blocked with a clear error and unblocked by
   raising the limit on the hotel's subscription form. Current/limit/
   remaining is shown on the hotel detail page and the rooms/staff pages.
@@ -209,18 +245,18 @@ Branded digital concierge and hotel operations portal.
   see Harbor View Inn's disabled guide flag in the seed data.
 - **Onboarding checklist** (8 booleans on `Hotel`) — shown and editable on
   the hotel CRM detail page.
-- **Manual invoices** (`/staff/platform/invoices`) and **billing queries**
-  (`/staff/platform/billing-queries`) — create, edit, change status/
+- **Manual invoices** (`/platform/invoices`) and **billing queries**
+  (`/platform/billing-queries`) — create, edit, change status/
   priority, mark invoices paid/overdue/cancelled. No PDF generation, no
-  real payment processing. `/staff/platform/billing` rolls both up plus
+  real payment processing. `/platform/billing` rolls both up plus
   active MRR.
 - **Support tickets, hotel side** — `/staff/support` (any signed-in staff
   role, gated only by `featureSupportTicketsEnabled` — not role) to submit
   and reply; internal platform notes are filtered out before the hotel ever
   sees them, exactly like `GuestRequest`/`GuestFeedback` internal notes.
-- **Support tickets, platform side** — `/staff/platform/tickets` (filter by
+- **Support tickets, platform side** — `/platform/tickets` (filter by
   hotel/status/category/priority) and its detail page: reply, add an
-  internal note, change status/priority, assign to a Platform Admin.
+  internal note, change status/priority, assign to a back-office user.
 - **Not built this stage** (explicitly deferred): a platform action audit
   log, real Stripe/card payments, PDF invoices, and a room-service feature
   flag — all called out as optional/out-of-scope for this pass.
@@ -255,8 +291,8 @@ Branded digital concierge and hotel operations portal.
 - **Staff order inbox** — `/staff/orders` (+ `/[orderId]`), department-
   routed by the new `ORDER_ROLES`/`visibleOrderDepartments`/
   `canActOnOrder` in `staff-session.ts` (mirrors Stage 3's
-  `visibleRequestTypes`/`canActOnRequest`): Manager/Reception/Platform
-  Admin see every order; Restaurant/Housekeeping/Maintenance only see
+  `visibleRequestTypes`/`canActOnRequest`): Manager/Reception see every
+  order; Restaurant/Housekeeping/Maintenance only see
   orders containing at least one line item owned by their department — a
   mixed-department order (e.g. a sandwich + a toothbrush kit) is visible to
   both. Content Admin has no order access. Reply, internal note, and
@@ -269,7 +305,7 @@ Branded digital concierge and hotel operations portal.
   `ORDER_COMPLETED`.
 - **Platform CRM** — hotel detail/usage gains "Open orders" and "Menu
   items" counts and the new flag in the feature checklist. No order-
-  processing UI was added under `/staff/platform/**` — orders are only
+  processing UI was added under `/platform/**` — orders are only
   ever reachable through `/staff/orders`, scoped by the signed-in staff
   member's own hotel, same as every other Stage 1–9 staff page.
 
@@ -291,8 +327,9 @@ untouched; only markup/styling changed.
   still decide *which* tone/label to use; `Badge` only renders it.
 - **Staff app shell** — `AppShell` + `Sidebar` + `TopBar` replace the old
   single-row `StaffNav` (deleted). Sidebar is grouped (Operations, Guest
-  Experience, Content, Commerce, Support, and a visually separate Platform
-  Admin section), highlights the active page via `usePathname()`, and
+  Experience, Branding & info, Commerce, Support — the back-office CRM is a
+  separate portal, not a sidebar group), highlights the active page via
+  `usePathname()`, and
   collapses to a slide-over behind a hamburger button on mobile. All
   existing `can*`/`show*` role gates from `staff-session.ts` are read, not
   changed — pure/permission functions were extracted into
@@ -305,7 +342,7 @@ untouched; only markup/styling changed.
   from `AppShell` instead of a different `max-w-*` hand-picked per page.
   The Platform CRM hotel-detail page gained tabs (Overview / Subscription /
   Limits / Notes / Usage) — the underlying `HotelCrmForm` still submits one
-  full payload to the same `/api/staff/platform/hotels/[hotelId]` route as
+  full payload to the same `/api/platform/hotels/[hotelId]` route as
   before; splitting it into independently-submitting tabs would have
   required a partial-update API change, which was out of scope.
 - **Guest portal** (`/g/[hotelSlug]/**`) — lighter-touch pass: same
@@ -334,6 +371,7 @@ npx prisma migrate dev --name stage9_branding_uploads # secondaryColor + HotelGa
 npx prisma migrate dev --name stage10_platform_crm     # hotel CRM fields, feature flags, onboarding, HotelCrmNote
 npx prisma migrate dev --name stage11_billing_support  # HotelSubscription, Invoice, BillingQuery, SupportTicket(+Message)
 npx prisma migrate dev --name stage12_guest_ordering   # MenuItem, GuestOrder(+Line/Message), featureGuestOrderingEnabled
+npx prisma migrate dev --name platform_users            # PlatformUser (Loomstay back office); ticket assignee moves to it
 npm run db:seed
 npm run dev
 ```
@@ -358,8 +396,17 @@ All seeded staff sign in at `/staff/login` for hotel `seaside`:
 | Housekeeping | `housekeeping@seaside.test` | `housekeeping123` | housekeeping + amenities requests only |
 | Maintenance | `maintenance@seaside.test` | `maintenance123` | maintenance requests only |
 | Content Admin | `content@seaside.test` | `content123` | content + guide edit only |
-| Platform Admin | `platform@seaside.test` | `platform123` | everything |
 | Restaurant | `restaurant@seaside.test` | `restaurant123` | room service/minibar/drinks/snacks orders only |
+
+## Seeded back-office (Loomstay internal) login
+
+The platform CRM is a separate portal at `/platform/login` — this account is
+**not** a hotel staff account, does not belong to any hotel, and never
+appears in a hotel's staff list:
+
+| Role | Email | Password |
+|---|---|---|
+| Platform user | `admin@loomstay.test` | `platform123` |
 
 The guest portal is at `/g/seaside`, room `204`, with the access code printed
 by `npm run db:seed`.
@@ -376,7 +423,7 @@ Guest portal at `/g/harborview`, room `1`, access code printed by
 deliberately off — a live demo of Stage 11/12 feature-flag enforcement.
 Starter plan trial with a 5-room / 3-staff limit (2 rooms / 2 staff already
 seeded, so there's headroom to test hitting the limit from
-`/staff/platform`).
+`/platform`).
 
 ## Test the Stage 3 flow
 
@@ -441,7 +488,7 @@ seeded, so there's headroom to test hitting the limit from
 5. **No access** — sign in as `content@seaside.test` / `content123` or
    `housekeeping@seaside.test` / `housekeeping123`: neither has a Feedback
    link.
-6. **Dashboard tile** — as Reception/Manager/Platform Admin, the dashboard
+6. **Dashboard tile** — as Reception/Manager, the dashboard
    shows a "Needs attention" feedback count.
 
 ## Test the Stage 7 flow
@@ -459,7 +506,7 @@ seeded, so there's headroom to test hitting the limit from
 ## Test the Stage 8 flow
 
 1. **Assign a request** — sign in as `manager@seaside.test` / `manager123` (or
-   Reception/Platform Admin), open the seeded housekeeping request in
+   Reception), open the seeded housekeeping request in
    `/staff/requests`: it's already assigned to Sam Cole, due soon. Try
    reassigning it to a different staff member or department.
 2. **My tasks** — sign in as `housekeeping@seaside.test` / `housekeeping123`,
@@ -470,7 +517,7 @@ seeded, so there's headroom to test hitting the limit from
    shows an "Overdue" badge.
 4. **Department isolation** — Maintenance cannot act on housekeeping-only
    requests and vice versa, unchanged from Stage 3's department gating.
-5. **Dashboard** — as Manager/Reception/Platform Admin, the dashboard shows a
+5. **Dashboard** — as Manager/Reception, the dashboard shows a
    "My tasks" tile and a hotel-wide "Overdue" tile; as Housekeeping/
    Maintenance, only the "My tasks" tile appears.
 6. **Guest privacy** — nothing in the guest-facing request/feedback pages
@@ -502,10 +549,10 @@ seeded, so there's headroom to test hitting the limit from
 
 ## Test the Stage 10 flow
 
-1. **Platform Admin sees all hotels** — sign in as `platform@seaside.test` /
-   `platform123`, open **Platform** in the nav → **Hotels**: both Seaside
+1. **Back office sees all hotels** — sign in at `/platform/login` as
+   `admin@loomstay.test` / `platform123`, open **Hotels**: both Seaside
    Boutique and Harbor View Inn are listed.
-2. **Create a hotel** — `/staff/platform/hotels/new`, fill in name + slug,
+2. **Create a hotel** — `/platform/hotels/new`, fill in name + slug,
    create it, land on its (mostly empty) CRM detail page.
 3. **Edit CRM fields** — on any hotel's detail page, change status, account
    health, contact info, etc., save, refresh — the values persist.
@@ -515,16 +562,17 @@ seeded, so there's headroom to test hitting the limit from
 5. **Activate/deactivate + reset password** — on the Staff page, deactivate
    a non-yourself staff user (their next sign-in attempt fails), reactivate
    them, and reset their password (new temp password shown once).
-6. **Notes/follow-ups** — `/staff/platform/hotels/<id>/notes`, add a note
+6. **Notes/follow-ups** — `/platform/hotels/<id>/notes`, add a note
    with a note type and optional follow-up date.
-7. **No access for other roles** — sign in as `manager@seaside.test` or
-   `housekeeping@seaside.test`: no **Platform** link in the nav, and
-   `/staff/platform/hotels` redirects to `/staff/dashboard` if visited
-   directly.
+7. **No access for hotel staff** — sign in as `manager@seaside.test` or
+   `housekeeping@seaside.test`: there is no Platform link anywhere in the
+   hotel UI, the old `/staff/platform` URL no longer exists (404), and
+   visiting `/platform/**` with a hotel staff session redirects to
+   `/platform/login` — the hotel session is not accepted.
 8. **Own-hotel isolation unchanged** — Manager/Reception at either hotel
    still only ever see their own hotel's stays/requests/feedback/guide/
    content — nothing new was scoped by a client-supplied hotel ID outside
-   `/staff/platform/**`.
+   `/platform/**`.
 
 ## Test the Stage 11 flow
 
@@ -542,14 +590,14 @@ seeded, so there's headroom to test hitting the limit from
    guide tile on the portal, and visiting `/g/harborview/guide` directly
    shows "not available" instead of guide content. Toggle the flag back on
    from the hotel CRM detail page and the tile/page return.
-6. **Invoices** — `/staff/platform/invoices`, create one for either hotel,
+6. **Invoices** — `/platform/invoices`, create one for either hotel,
    open it, use **Mark paid** — status updates immediately.
-7. **Billing queries** — `/staff/platform/billing-queries`, create one,
+7. **Billing queries** — `/platform/billing-queries`, create one,
    open it, change status/priority, add internal notes.
 8. **Support ticket, hotel → platform** — sign in as
    `manager@harborview.test`, open **Support** in the nav → **New ticket**,
-   submit one. Sign in as Platform Admin, open **Platform → Support
-   tickets**, find it (filter by hotel if useful), reply, and add an
+   submit one. Sign in at `/platform/login` as `admin@loomstay.test`, open
+   **Tickets**, find it (filter by hotel if useful), reply, and add an
    internal note.
 9. **Internal notes stay internal** — back as the Harbor View manager, open
    the same ticket: the platform reply is visible, the internal note is
@@ -558,7 +606,7 @@ seeded, so there's headroom to test hitting the limit from
     `featureSupportTicketsEnabled` flag, its staff nav loses the **Support**
     link and `/staff/support` shows "not enabled" instead of the ticket
     list.
-11. **Billing overview** — `/staff/platform/billing` shows active MRR,
+11. **Billing overview** — `/platform/billing` shows active MRR,
     overdue invoice count, and rolls up every hotel's subscription.
 
 ## Test the Stage 12 flow
@@ -598,7 +646,7 @@ seeded, so there's headroom to test hitting the limit from
     `featureGuestOrderingEnabled` off: its portal has no ordering tile,
     `/g/harborview/orders` shows "not available", and `POST
     /api/guest/orders` returns 403 if called directly.
-11. **Platform CRM** — a hotel's detail page under `/staff/platform/hotels`
+11. **Platform CRM** — a hotel's detail page under `/platform/hotels`
     shows "Open orders" and "Menu items" counts, and the ordering flag is
     listed alongside the other feature toggles.
 12. **Nothing else broke** — requests, feedback, guide, tasks, branding,
@@ -610,15 +658,16 @@ seeded, so there's headroom to test hitting the limit from
 1. **Staff sidebar** — sign in as any staff role and confirm the sidebar
    shows only the sections that role has permission for (e.g.
    `housekeeping@seaside.test` sees Operations/Guest Experience but no
-   Content/Commerce/Platform Admin group); the current page is highlighted.
+   Branding & info/Commerce group); the current page is highlighted.
 2. **Mobile sidebar** — resize the browser to ~375px width: the sidebar
    collapses behind a hamburger button in the top bar, opens as a
    slide-over, and no page has horizontal scroll.
 3. **Dashboard** — confirm KPI cards, section ordering (Stays → Requests →
    Feedback → Orders → My tasks → hotel-wide overdue), and empty states
    render correctly for a role with no assigned items.
-4. **Platform CRM** — sign in as `platform@seaside.test`, open a hotel
-   under **Platform → Hotels**, and click through the Overview /
+4. **Platform CRM** — sign in at `/platform/login` as
+   `admin@loomstay.test`, open a hotel under **Hotels**, and click through
+   the Overview /
    Subscription / Limits / Notes / Usage tabs; edit a field on the Overview
    tab (which itself has inner Feature access / Onboarding tabs) and save —
    confirm it still round-trips through the same API and nothing is lost

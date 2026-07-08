@@ -4,11 +4,11 @@ import type { ComponentType, SVGProps } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  canViewStays, canViewRequests, canViewFeedback, canViewOrders, canViewContent, canCheckIn, canAccessPlatform,
+  canViewStays, canViewRequests, canViewFeedback, canViewOrders, canViewContent, canCheckIn,
 } from "@/lib/permissions";
 import {
   DashboardIcon, BedIcon, CheckSquareIcon, InboxIcon, StarIcon, BookIcon, ImageIcon, UtensilsIcon,
-  ShoppingBagIcon, LifeBuoyIcon, BuildingIcon,
+  ShoppingBagIcon, LifeBuoyIcon,
 } from "@/components/ui/Icon";
 
 type NavItem = { href: string; label: string; icon: ComponentType<SVGProps<SVGSVGElement>>; show: boolean };
@@ -73,7 +73,7 @@ export default function Sidebar({
       ],
     },
     {
-      label: "Content",
+      label: "Branding & info",
       items: [
         { href: "/staff/content", label: "Branding", icon: ImageIcon, show: canViewContent(role) },
         { href: "/staff/menu", label: "Menu", icon: UtensilsIcon, show: canViewContent(role) },
@@ -93,11 +93,6 @@ export default function Sidebar({
     },
   ];
 
-  const platformGroup: NavGroup = {
-    label: "Platform Admin",
-    items: [{ href: "/staff/platform", label: "Platform", icon: BuildingIcon, show: canAccessPlatform(role) }],
-  };
-
   function isActive(href: string) {
     return pathname === href || (pathname?.startsWith(href + "/") ?? false);
   }
@@ -109,11 +104,6 @@ export default function Sidebar({
       {groups.map((group) => (
         <NavGroupBlock key={group.label} group={group} isActive={isActive} onNavigate={onNavigate} />
       ))}
-      {canAccessPlatform(role) ? (
-        <div className="mt-auto border-t border-slate-200 pt-4">
-          <NavGroupBlock group={platformGroup} isActive={isActive} onNavigate={onNavigate} />
-        </div>
-      ) : null}
     </nav>
   );
 

@@ -2,12 +2,11 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getGuestSession } from "@/lib/guest-session";
+import { formatInDisplayTz } from "@/lib/dates";
 import LogoutButton from "./LogoutButton";
 
 function formatCheckout(date: Date): string {
-  return new Intl.DateTimeFormat("en-GB", {
-    weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit",
-  }).format(date);
+  return formatInDisplayTz(date, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 }
 
 export default async function PortalPage({ params }: { params: { hotelSlug: string } }) {

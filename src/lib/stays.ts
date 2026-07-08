@@ -1,5 +1,7 @@
+import { endOfTodayInDisplayTz, formatInDisplayTz } from "@/lib/dates";
+
 export type StayAccess = "ACTIVE" | "DUE" | "CHECKED_OUT";
-export function endOfToday(now: Date = new Date()): Date { const d = new Date(now); d.setHours(23, 59, 59, 999); return d; }
+export function endOfToday(now: Date = new Date()): Date { return endOfTodayInDisplayTz(now); }
 export function stayAccess(status: string, checkOutAt: Date, now: Date = new Date()): StayAccess {
   if (status === "CHECKED_OUT") return "CHECKED_OUT";
   if (checkOutAt <= endOfToday(now)) return "DUE";
@@ -13,5 +15,5 @@ export const ACCESS_BADGE: Record<StayAccess, string> = {
 };
 export function formatDate(date: Date | null | undefined): string {
   if (!date) return "—";
-  return new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }).format(date);
+  return formatInDisplayTz(date, { weekday: "short", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
 }

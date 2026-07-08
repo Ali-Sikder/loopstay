@@ -15,12 +15,15 @@ function minsAgo(mins: number): Date {
 async function main() {
   const slug = "seaside";
   await prisma.hotel.deleteMany({ where: { slug } });
+  await prisma.platformUser.deleteMany({ where: { email: "admin@loomstay.test" } });
 
   const hotel = await prisma.hotel.create({
     data: {
       slug,
       name: "Seaside Boutique",
       brandColor: "#0f766e",
+      logoUrl: "/demo/seaside-logo.svg",
+      coverImageUrl: "/demo/seaside-cover.svg",
       wifiInfo: "Network: Seaside-Guest · Password: seabreeze2024",
       parkingInfo: "Free on-site parking behind the building. Ask reception for a pass.",
       breakfastInfo: "Served 7:00–10:00 in the courtyard restaurant.",
@@ -30,7 +33,7 @@ async function main() {
       accountHealth: "GOOD",
       hotelType: "BOUTIQUE",
       address: "12 Shoreline Drive, Seaside NSW 2536",
-      website: "https://seasideboutique.example.test",
+      website: "https://www.seasideboutique.com.au",
       contactName: "Morgan Ellis",
       contactEmail: "manager@seaside.test",
       contactPhone: "+61 2 5550 1234",
@@ -61,6 +64,14 @@ async function main() {
     },
   });
 
+  await prisma.hotelGalleryImage.createMany({
+    data: [
+      { hotelId: hotel.id, url: "/demo/gallery-room.svg", sortOrder: 0 },
+      { hotelId: hotel.id, url: "/demo/gallery-pool.svg", sortOrder: 1 },
+      { hotelId: hotel.id, url: "/demo/gallery-courtyard.svg", sortOrder: 2 },
+    ],
+  });
+
   const managerPw = "manager123";
   const receptionPw = "reception123";
   const housekeepingPw = "housekeeping123";
@@ -81,8 +92,9 @@ async function main() {
   await prisma.staffUser.create({
     data: { hotelId: hotel.id, name: "Riley Chen", email: "content@seaside.test", role: "CONTENT_ADMIN", passwordHash: await hashPassword(contentAdminPw) },
   });
-  const platformAdminUser = await prisma.staffUser.create({
-    data: { hotelId: hotel.id, name: "Taylor Brooks", email: "platform@seaside.test", role: "PLATFORM_ADMIN", passwordHash: await hashPassword(platformAdminPw) },
+  // Loomstay back-office user — separate table, separate /platform login.
+  const platformAdminUser = await prisma.platformUser.create({
+    data: { name: "Taylor Brooks", email: "admin@loomstay.test", passwordHash: await hashPassword(platformAdminPw) },
   });
   const maintenanceUser = await prisma.staffUser.create({
     data: { hotelId: hotel.id, name: "Jordan Lee", email: "maintenance@seaside.test", role: "MAINTENANCE", passwordHash: await hashPassword(maintenancePw) },
@@ -102,6 +114,8 @@ async function main() {
       { hotelId: hotel.id, category: "POLICIES", title: "Pet policy", body: "Well-behaved pets under 15kg are welcome in ground-floor rooms for a $25/night fee.", published: true, sortOrder: 0 },
       { hotelId: hotel.id, category: "TRANSPORT", title: "Airport shuttle", body: "Our shuttle runs on the hour, 6am–10pm. Book a seat at reception at least 2 hours ahead.", published: true, sortOrder: 0 },
       { hotelId: hotel.id, category: "LOCAL_AREA", title: "Nearby attractions", body: "The pier (10 min walk), farmers market (Saturdays), and old town (15 min walk) are local favourites.", published: true, sortOrder: 0 },
+      { hotelId: hotel.id, category: "LOCAL_AREA", title: "Where to eat nearby", body: "The Salty Fig (modern Australian, 5 min walk) and Marina Thai (great for families) are our go-to dinner picks. Ask reception to book — most places hold tables for our guests.", published: true, sortOrder: 1 },
+      { hotelId: hotel.id, category: "FACILITIES", title: "Beach gear", body: "Beach towels, umbrellas, and boogie boards are free to borrow from reception. The beach is a 2-minute walk — turn left out of the front door.", published: true, sortOrder: 1 },
       { hotelId: hotel.id, category: "FAQ", title: "Do you offer late checkout?", body: "Late checkout until 1pm is available on request, subject to availability — just ask reception.", published: true, sortOrder: 0 },
       { hotelId: hotel.id, category: "EMERGENCY", title: "Fire evacuation procedure", body: "In case of alarm, leave via the nearest stairwell and assemble at the car park across the street. Do not use the lifts.", published: true, sortOrder: 0 },
       { hotelId: hotel.id, category: "OTHER", title: "Spa opening soon", body: "Draft note: our new spa wing is expected to open next quarter — not yet ready to announce to guests.", published: false, sortOrder: 0 },
@@ -110,7 +124,7 @@ async function main() {
 
   // ── Active stay ────────────────────────────────────────────────────────
   const activeGuest = await prisma.guestProfile.create({
-    data: { hotelId: hotel.id, name: "Jamie Fox", email: "jamie@example.test", phone: "+61400000000", totalStays: 1 },
+    data: { hotelId: hotel.id, name: "Jamie Fox", email: "jamie.fox@example.com", phone: "+61 400 555 010", totalStays: 1 },
   });
   const demoCode = generateAccessCode();
   const activeStay = await prisma.stay.create({
@@ -189,7 +203,7 @@ async function main() {
 
   // ── Checked-out stay (previous guest report) ────────────────────────────
   const pastGuest = await prisma.guestProfile.create({
-    data: { hotelId: hotel.id, name: "Priya Nair", email: "priya@example.test", phone: "+61411111111", totalStays: 2 },
+    data: { hotelId: hotel.id, name: "Priya Nair", email: "priya.nair@example.com", phone: "+61 400 555 011", totalStays: 2 },
   });
   const pastStay = await prisma.stay.create({
     data: {
@@ -294,14 +308,35 @@ async function main() {
   });
 
   // ── Stage 12: menu items + guest orders (Seaside) ────────────────────────
-  const [waterItem, , toothbrushItem, coffeeItem, sandwichItem] = await Promise.all([
-    prisma.menuItem.create({ data: { hotelId: hotel.id, name: "Bottled water (500ml)", category: "MINIBAR", department: "RESTAURANT", description: "Chilled still water.", price: 3.5, sortOrder: 0 } }),
-    prisma.menuItem.create({ data: { hotelId: hotel.id, name: "Extra towels", category: "HOUSEKEEPING_ITEMS", department: "HOUSEKEEPING", description: "Two fresh bath towels.", price: 0, complimentary: true, sortOrder: 1 } }),
-    prisma.menuItem.create({ data: { hotelId: hotel.id, name: "Toothbrush kit", category: "TOILETRIES", department: "HOUSEKEEPING", description: "Toothbrush + travel-size toothpaste.", price: 0, complimentary: true, sortOrder: 2 } }),
-    prisma.menuItem.create({ data: { hotelId: hotel.id, name: "Coffee/tea refill", category: "DRINKS", department: "RESTAURANT", description: "A pot of coffee or tea, your choice.", price: 5, sortOrder: 3 } }),
-    prisma.menuItem.create({ data: { hotelId: hotel.id, name: "Club sandwich", category: "ROOM_SERVICE", department: "RESTAURANT", description: "Chicken, bacon, lettuce, tomato, fries.", price: 16.5, sortOrder: 4 } }),
-    prisma.menuItem.create({ data: { hotelId: hotel.id, name: "Minibar refill (assorted snacks)", category: "MINIBAR", department: "RESTAURANT", description: "Chips, chocolate, nuts.", price: 8, sortOrder: 5 } }),
-  ]);
+  const menuData = [
+    { name: "Continental breakfast tray", category: "ROOM_SERVICE", department: "RESTAURANT", description: "Croissant, seasonal fruit, yoghurt, juice and your choice of coffee or tea. Served 7:00–10:30.", price: 18.5, imageUrl: "/demo/menu-breakfast.svg" },
+    { name: "Club sandwich", category: "ROOM_SERVICE", department: "RESTAURANT", description: "Chicken, bacon, lettuce, tomato and aioli with beer-battered fries.", price: 16.5, imageUrl: "/demo/menu-club-sandwich.svg" },
+    { name: "Beer-battered fish & chips", category: "ROOM_SERVICE", department: "RESTAURANT", description: "Local catch with chips, garden salad and house tartare.", price: 24, imageUrl: "/demo/menu-fish-chips.svg" },
+    { name: "Wood-fired margherita pizza", category: "ROOM_SERVICE", department: "RESTAURANT", description: "San Marzano tomato, fior di latte and fresh basil.", price: 21, imageUrl: "/demo/menu-pizza.svg" },
+    { name: "Warm chocolate brownie", category: "ROOM_SERVICE", department: "RESTAURANT", description: "With vanilla ice cream and salted caramel sauce.", price: 12, imageUrl: "/demo/menu-brownie.svg" },
+    { name: "Kids' spaghetti napolitana", category: "ROOM_SERVICE", department: "RESTAURANT", description: "A simple tomato pasta for the little ones.", price: 11.5, imageUrl: "/demo/menu-kids-pasta.svg" },
+    { name: "Flat white / pot of tea", category: "DRINKS", department: "RESTAURANT", description: "Locally roasted beans, or a pot of loose-leaf tea.", price: 5, imageUrl: "/demo/menu-flat-white.svg" },
+    { name: "Fresh orange juice", category: "DRINKS", department: "RESTAURANT", description: "Squeezed to order.", price: 6.5, imageUrl: "/demo/menu-orange-juice.svg" },
+    { name: "South Coast shiraz (bottle)", category: "MINIBAR", department: "RESTAURANT", description: "A local drop from the Shoalhaven. Glasses provided.", price: 32, imageUrl: "/demo/menu-local-wine.svg" },
+    { name: "Bottled water (500ml)", category: "MINIBAR", department: "RESTAURANT", description: "Chilled still water.", price: 3.5, imageUrl: "/demo/menu-water.svg" },
+    { name: "Snack basket", category: "SNACKS", department: "RESTAURANT", description: "Chips, chocolate, trail mix and local shortbread.", price: 9, imageUrl: "/demo/menu-snack-basket.svg" },
+    { name: "Extra towels", category: "HOUSEKEEPING_ITEMS", department: "HOUSEKEEPING", description: "Two fresh bath towels, delivered to your room.", price: 0, complimentary: true, imageUrl: "/demo/menu-towels.svg" },
+    { name: "Toothbrush & toiletries kit", category: "TOILETRIES", department: "HOUSEKEEPING", description: "Toothbrush, toothpaste and a razor if you need one.", price: 0, complimentary: true, imageUrl: "/demo/menu-toiletries.svg" },
+    { name: "Extra pillow & blanket", category: "PILLOWS_BLANKETS", department: "HOUSEKEEPING", description: "A spare pillow and a warm blanket.", price: 0, complimentary: true, imageUrl: "/demo/menu-pillow.svg" },
+    { name: "Beach kit (towel + umbrella)", category: "AMENITIES", department: "RECEPTION", description: "Beach towel and umbrella hire — return at checkout.", price: 0, complimentary: true, imageUrl: "/demo/menu-beach-kit.svg" },
+  ];
+  const menuItems = await Promise.all(
+    menuData.map((item, sortOrder) => prisma.menuItem.create({ data: { hotelId: hotel.id, sortOrder, ...item } })),
+  );
+  const menuItem = (name: string) => {
+    const found = menuItems.find((i) => i.name === name);
+    if (!found) throw new Error(`Seed menu item not found: ${name}`);
+    return found;
+  };
+  const waterItem = menuItem("Bottled water (500ml)");
+  const toothbrushItem = menuItem("Toothbrush & toiletries kit");
+  const coffeeItem = menuItem("Flat white / pot of tea");
+  const sandwichItem = menuItem("Club sandwich");
 
   // Open order on the active stay: room service + minibar, accepted, staff reply + internal note
   await prisma.guestOrder.create({
@@ -415,7 +450,7 @@ async function main() {
 
   const harborRoom1 = await prisma.room.findFirstOrThrow({ where: { hotelId: harborHotel.id, number: "1" } });
   const harborGuest = await prisma.guestProfile.create({
-    data: { hotelId: harborHotel.id, name: "Robin Diaz", email: "robin@example.test", totalStays: 1 },
+    data: { hotelId: harborHotel.id, name: "Robin Diaz", email: "robin.diaz@example.com", totalStays: 1 },
   });
   const harborCode = generateAccessCode();
   await prisma.stay.create({
@@ -438,18 +473,20 @@ async function main() {
   console.log("    Reception      reception@seaside.test / " + receptionPw + " (all requests, content view, feedback)");
   console.log("    Housekeeping   housekeeping@seaside.test / " + housekeepingPw + " (housekeeping + amenities only)");
   console.log("    Content Admin  content@seaside.test  / " + contentAdminPw + " (content edit only)");
-  console.log("    Platform Admin platform@seaside.test / " + platformAdminPw + " (all requests, content edit, feedback)");
   console.log("    Maintenance    maintenance@seaside.test / " + maintenancePw + " (maintenance requests only)");
   console.log("    Restaurant     restaurant@seaside.test  / " + restaurantPw + " (room service/minibar/drinks/snacks orders only)");
   console.log("");
   console.log("  Past stay: Priya Nair, room 101 (checked out) with a completed request.");
   console.log("  Feedback: 1 acknowledged (needs attention) + 1 resolved.");
-  console.log("  Guide: 7 published items across all categories + 1 unpublished draft.");
+  console.log("  Guide: 9 published items across all categories + 1 unpublished draft.");
   console.log("  Tasks: 1 due-soon housekeeping request (Sam Cole), 1 overdue maintenance request (Jordan Lee),");
   console.log("         1 due-soon feedback item (Morgan Ellis).");
+  console.log("  Back office (Loomstay internal):  /platform/login");
+  console.log("    Platform Admin  admin@loomstay.test / " + platformAdminPw + "  (separate login — invisible to hotels)");
   console.log("  Platform CRM: Seaside on Growth plan (30 rooms / 12 staff), 1 paid + 1 sent invoice,");
   console.log("                1 open billing query, 1 CRM note, 1 in-progress support ticket.");
-  console.log("  Ordering: 6 menu items, 1 accepted room-service order (active stay), 1 completed order (past stay).");
+  console.log("  Ordering: 15 menu items with photos, 1 accepted room-service order (active stay), 1 completed order (past stay).");
+  console.log("  Branding: logo, cover image, and 3 gallery images seeded from /public/demo.");
   console.log("");
   console.log("  Second demo hotel:  /g/harborview");
   console.log("    Room 1  ·  access code: " + harborCode + "  (active stay)");

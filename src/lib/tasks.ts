@@ -1,9 +1,10 @@
 import { REQUEST_OPEN_STATUSES } from "./requests";
+import { formatInDisplayTz } from "./dates";
 import { NEEDS_ATTENTION_STATUSES as FEEDBACK_OPEN_STATUSES } from "./feedback";
 
 type Role = string;
 
-export const ASSIGN_ROLES: Role[] = ["MANAGER", "RECEPTION", "PLATFORM_ADMIN"];
+export const ASSIGN_ROLES: Role[] = ["MANAGER", "RECEPTION"];
 export function canAssign(role: Role): boolean { return ASSIGN_ROLES.includes(role); }
 
 export const DEPARTMENTS: string[] = ["HOUSEKEEPING", "MAINTENANCE", "RECEPTION", "MANAGEMENT", "OTHER"];
@@ -31,9 +32,7 @@ export function isDueSoon(dueAt: Date | null, open: boolean, now: Date = new Dat
 }
 
 export function formatDueAt(date: Date): string {
-  return new Intl.DateTimeFormat("en-GB", {
-    day: "numeric", month: "short", hour: "2-digit", minute: "2-digit",
-  }).format(date);
+  return formatInDisplayTz(date, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 }
 
 // Local-time value for an <input type="datetime-local">.

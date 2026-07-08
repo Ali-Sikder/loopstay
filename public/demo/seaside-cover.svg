@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fef3c7"/>
+      <stop offset="0.55" stop-color="#fda4af"/>
+      <stop offset="1" stop-color="#c4b5fd"/>
+    </linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2dd4bf"/>
+      <stop offset="1" stop-color="#0f766e"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="400" fill="url(#sky)"/>
+  <circle cx="880" cy="150" r="55" fill="#fbbf24"/>
+  <circle cx="880" cy="150" r="75" fill="#fbbf24" opacity="0.3"/>
+  <rect y="230" width="1200" height="170" fill="url(#sea)"/>
+  <path d="M0 230 q75 -18 150 0 t150 0 t150 0 t150 0 t150 0 t150 0 t150 0 t150 0 V400 H0 Z" fill="url(#sea)"/>
+  <path d="M0 265 q75 -12 150 0 t150 0 t150 0 t150 0 t150 0 t150 0 t150 0 t150 0" fill="none" stroke="#99f6e4" stroke-width="5" opacity="0.7"/>
+  <path d="M0 310 q75 -12 150 0 t150 0 t150 0 t150 0 t150 0 t150 0 t150 0 t150 0" fill="none" stroke="#ccfbf1" stroke-width="4" opacity="0.5"/>
+  <g opacity="0.9">
+    <path d="M180 235 l0 -70" stroke="#78350f" stroke-width="6"/>
+    <path d="M180 165 a48 48 0 0 1 48 40 z" fill="#f43f5e"/>
+    <path d="M180 165 a48 48 0 0 0 -48 40 z" fill="#fff7ed"/>
+    <path d="M180 165 a48 24 0 0 1 48 40" fill="none"/>
+  </g>
+  <path d="M420 195 q10 -14 22 0 M455 205 q10 -14 22 0" stroke="#ffffff" stroke-width="4" fill="none" stroke-linecap="round" opacity="0.85"/>
+</svg>

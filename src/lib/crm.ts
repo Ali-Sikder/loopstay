@@ -1,3 +1,5 @@
+import { formatInDisplayTz } from "./dates";
+
 type HotelStatus = string;
 type AccountHealth = string;
 type HotelType = string;
@@ -57,5 +59,5 @@ export const ONBOARDING_CHECKLIST: { key: string; label: string }[] = [
 ];
 
 export function formatDate(date: Date): string {
-  return new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric" }).format(date);
+  return formatInDisplayTz(date, { day: "numeric", month: "short", year: "numeric" });
 }

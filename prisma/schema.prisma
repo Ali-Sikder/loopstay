@@ -187,7 +187,19 @@ model StaffUser {
   assignedRequests GuestRequest[]
   assignedFeedback GuestFeedback[]
   createdTickets   SupportTicket[] @relation("TicketCreatedBy")
-  assignedTickets  SupportTicket[] @relation("TicketAssignedTo")
+}
+
+// Loomstay back-office staff (developers/operators). Completely separate
+// from hotel StaffUser: own table, own login, own session cookie.
+model PlatformUser {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now())
+
+  assignedTickets SupportTicket[]
 }
 
 // ── Stage 3 models ─────────────────────────────────────────────
@@ -388,7 +400,7 @@ model SupportTicket {
 
   hotel                   Hotel                  @relation(fields: [hotelId], references: [id], onDelete: Cascade)
   createdByStaff          StaffUser?             @relation("TicketCreatedBy", fields: [createdByStaffId], references: [id])
-  assignedToPlatformStaff StaffUser?             @relation("TicketAssignedTo", fields: [assignedToPlatformStaffId], references: [id])
+  assignedToPlatformStaff PlatformUser?          @relation(fields: [assignedToPlatformStaffId], references: [id])
   messages                SupportTicketMessage[]
 
   @@index([hotelId, status])

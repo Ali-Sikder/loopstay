@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="pool" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#67e8f9"/>
+      <stop offset="1" stop-color="#0891b2"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="#fef9c3"/>
+  <rect y="0" width="800" height="220" fill="#bfdbfe"/>
+  <circle cx="660" cy="90" r="42" fill="#fbbf24"/>
+  <ellipse cx="400" cy="420" rx="330" ry="150" fill="url(#pool)"/>
+  <ellipse cx="400" cy="420" rx="330" ry="150" fill="none" stroke="#e7e5e4" stroke-width="10"/>
+  <path d="M180 400 q20 -16 40 0 t40 0 M420 460 q20 -16 40 0 t40 0 M300 350 q20 -16 40 0" stroke="#ecfeff" stroke-width="6" fill="none" stroke-linecap="round" opacity="0.8"/>
+  <g>
+    <rect x="90" y="180" width="10" height="120" fill="#78350f"/>
+    <path d="M95 120 l-70 60 h140 z" fill="#f97316"/>
+    <path d="M95 120 l-35 60 h70 z" fill="#fff7ed"/>
+  </g>
+  <rect x="600" y="230" width="130" height="26" rx="13" fill="#f43f5e"/>
+  <rect x="620" y="200" width="90" height="34" rx="8" fill="#fda4af"/>
+</svg>

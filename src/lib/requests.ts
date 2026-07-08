@@ -1,3 +1,5 @@
+import { formatInDisplayTz } from "./dates";
+
 type RequestType = string;
 type RequestPriority = string;
 type RequestStatus = string;
@@ -39,7 +41,5 @@ export const STATUS_BADGE: Record<RequestStatus, string> = {
 };
 
 export function formatDateTime(date: Date): string {
-  return new Intl.DateTimeFormat("en-GB", {
-    day: "numeric", month: "short", hour: "2-digit", minute: "2-digit",
-  }).format(date);
+  return formatInDisplayTz(date, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 }

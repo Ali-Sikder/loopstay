@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice">
+  <rect width="800" height="600" fill="#fef3c7"/>
+  <rect width="800" height="260" fill="#dbeafe"/>
+  <rect x="0" y="260" width="800" height="340" fill="#fde68a"/>
+  <g>
+    <rect x="370" y="140" width="24" height="200" fill="#78350f"/>
+    <circle cx="382" cy="120" r="80" fill="#16a34a"/>
+    <circle cx="330" cy="150" r="55" fill="#22c55e"/>
+    <circle cx="435" cy="150" r="55" fill="#15803d"/>
+  </g>
+  <g>
+    <ellipse cx="180" cy="430" rx="110" ry="18" fill="#d97706" opacity="0.25"/>
+    <rect x="120" y="350" width="120" height="14" rx="7" fill="#0f766e"/>
+    <rect x="172" y="364" width="14" height="70" fill="#115e59"/>
+    <circle cx="120" cy="410" r="26" fill="#14b8a6"/>
+    <circle cx="245" cy="410" r="26" fill="#14b8a6"/>
+  </g>
+  <g>
+    <ellipse cx="600" cy="470" rx="120" ry="18" fill="#d97706" opacity="0.25"/>
+    <rect x="540" y="380" width="120" height="14" rx="7" fill="#0f766e"/>
+    <rect x="592" y="394" width="14" height="80" fill="#115e59"/>
+    <circle cx="540" cy="450" r="28" fill="#14b8a6"/>
+    <circle cx="665" cy="450" r="28" fill="#14b8a6"/>
+  </g>
+  <path d="M60 80 q14 -20 28 0 M700 60 q14 -20 28 0" stroke="#94a3b8" stroke-width="4" fill="none" stroke-linecap="round"/>
+</svg>
