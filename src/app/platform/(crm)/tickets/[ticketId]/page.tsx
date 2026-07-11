@@ -7,7 +7,8 @@ import { formatDateTime } from "@/lib/requests";
 import PageHeader from "@/components/ui/PageHeader";
 import PlatformTicketPanel from "./PlatformTicketPanel";
 
-export default async function PlatformTicketDetailPage({ params }: { params: { ticketId: string } }) {
+export default async function PlatformTicketDetailPage(props: { params: Promise<{ ticketId: string }> }) {
+  const params = await props.params;
   const session = await getPlatformSession();
   if (!session) redirect("/platform/login");
 

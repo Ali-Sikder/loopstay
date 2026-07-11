@@ -23,7 +23,8 @@ const ACTIVITY_LABEL: Record<string, string> = {
   ORDER_REPLY: "Staff replied to an order", ORDER_COMPLETED: "Order completed",
 };
 
-export default async function StayDetailPage({ params }: { params: { stayId: string } }) {
+export default async function StayDetailPage(props: { params: Promise<{ stayId: string }> }) {
+  const params = await props.params;
   const session = await getStaffSession();
   if (!session) redirect("/staff/login");
   if (!canViewStays(session.role)) return (

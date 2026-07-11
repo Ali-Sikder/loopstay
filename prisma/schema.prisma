@@ -17,8 +17,9 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
 }
 
 // ── Stage 3 enums ──────────────────────────────────────────────
@@ -497,4 +498,19 @@ model GuestOrderMessage {
   order GuestOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
 
   @@index([orderId, createdAt])
+}
+
+// Persistent authentication throttling. Keeping this in PostgreSQL makes
+// protection work across serverless instances and deployments.
+model LoginAttempt {
+  id             String    @id @default(cuid())
+  scope          String
+  identifierHash String
+  attempts       Int       @default(0)
+  firstAttemptAt DateTime  @default(now())
+  lastAttemptAt  DateTime  @default(now())
+  blockedUntil   DateTime?
+
+  @@unique([scope, identifierHash])
+  @@index([blockedUntil])
 }

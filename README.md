@@ -1,4 +1,4 @@
-# Loomstay — Stages 1–14
+# Loomstay — Stages 1–15
 
 Branded digital concierge and hotel operations portal.
 
@@ -21,6 +21,17 @@ Branded digital concierge and hotel operations portal.
 - **Stage 13** — professional UI and design system.
 - **Stage 14** — sellable-MVP cleanup + **separation of the Loomstay
   back office from hotel staff logins** (this release).
+- **Stage 15** — production foundation: Next.js 16 security upgrade, Neon
+  PostgreSQL baseline, Vercel Blob uploads, persistent login throttling,
+  health monitoring, security headers, CI, and container/deployment setup.
+
+## Production status
+
+The application now has a verified production foundation, but it should not be
+sold as a self-service SaaS until the launch controls in
+[`docs/production-deployment.md`](docs/production-deployment.md) are completed.
+In particular, Stripe subscription collection, password recovery, platform
+admin MFA, legal policies, and a tested production backup remain launch work.
 
 ## Two separate logins: hotel staff vs Loomstay back office
 

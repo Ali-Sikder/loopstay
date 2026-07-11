@@ -13,14 +13,16 @@ type ActiveGuestSession = {
 export async function createGuestSession(stayId: string, checkOutAt: Date) {
   const token = randomToken();
   await prisma.guestSession.create({ data: { stayId, token, expiresAt: checkOutAt } });
-  cookies().set(GUEST_COOKIE, token, {
+  const cookieStore = await cookies();
+  cookieStore.set(GUEST_COOKIE, token, {
     httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production",
     path: "/", expires: checkOutAt,
   });
 }
 
 export async function getGuestSession(): Promise<ActiveGuestSession | null> {
-  const token = cookies().get(GUEST_COOKIE)?.value;
+  const cookieStore = await cookies();
+  const token = cookieStore.get(GUEST_COOKIE)?.value;
   if (!token) return null;
   const session = await prisma.guestSession.findUnique({
     where: { token },
@@ -40,7 +42,8 @@ export async function getGuestSession(): Promise<ActiveGuestSession | null> {
 }
 
 export async function endGuestSession() {
-  const token = cookies().get(GUEST_COOKIE)?.value;
+  const cookieStore = await cookies();
+  const token = cookieStore.get(GUEST_COOKIE)?.value;
   if (token) await prisma.guestSession.update({ where: { token }, data: { revokedAt: new Date() } }).catch(() => {});
-  cookies().delete(GUEST_COOKIE);
+  cookieStore.delete(GUEST_COOKIE);
 }

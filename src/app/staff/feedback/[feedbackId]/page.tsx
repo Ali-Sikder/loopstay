@@ -23,11 +23,12 @@ import Badge from "@/components/ui/Badge";
 import StaffFeedbackPanel from "./StaffFeedbackPanel";
 import AssignmentPanel from "@/app/staff/AssignmentPanel";
 
-export default async function StaffFeedbackDetail({
-  params,
-}: {
-  params: { feedbackId: string };
-}) {
+export default async function StaffFeedbackDetail(
+  props: {
+    params: Promise<{ feedbackId: string }>;
+  }
+) {
+  const params = await props.params;
   const session = await getStaffSession();
   if (!session) redirect("/staff/login");
   if (!canViewFeedback(session.role)) {

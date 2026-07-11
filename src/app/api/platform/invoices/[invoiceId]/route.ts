@@ -3,7 +3,8 @@ import { prisma } from "@/lib/prisma";
 import { getPlatformSession } from "@/lib/platform-session";
 import { INVOICE_STATUSES, PAYMENT_METHOD_NOTES } from "@/lib/billing";
 
-export async function POST(req: Request, { params }: { params: { invoiceId: string } }) {
+export async function POST(req: Request, props: { params: Promise<{ invoiceId: string }> }) {
+  const params = await props.params;
   const session = await getPlatformSession();
   if (!session) return NextResponse.json({ error: "Not signed in." }, { status: 401 });
 

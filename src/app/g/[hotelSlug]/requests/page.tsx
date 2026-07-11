@@ -15,13 +15,14 @@ import EmptyState from "@/components/ui/EmptyState";
 import { InboxIcon } from "@/components/ui/Icon";
 import NewRequestForm from "./NewRequestForm";
 
-export default async function GuestRequestsPage({
-  params,
-  searchParams,
-}: {
-  params: { hotelSlug: string };
-  searchParams: { new?: string };
-}) {
+export default async function GuestRequestsPage(
+  props: {
+    params: Promise<{ hotelSlug: string }>;
+    searchParams: Promise<{ new?: string }>;
+  }
+) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   const session = await getGuestSession();
   if (!session || session.hotelSlug !== params.hotelSlug) {
     redirect(`/g/${params.hotelSlug}`);

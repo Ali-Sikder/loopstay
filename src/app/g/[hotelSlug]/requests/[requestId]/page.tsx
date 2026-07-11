@@ -13,11 +13,12 @@ import {
 import Badge from "@/components/ui/Badge";
 import GuestReplyForm from "./GuestReplyForm";
 
-export default async function GuestRequestThread({
-  params,
-}: {
-  params: { hotelSlug: string; requestId: string };
-}) {
+export default async function GuestRequestThread(
+  props: {
+    params: Promise<{ hotelSlug: string; requestId: string }>;
+  }
+) {
+  const params = await props.params;
   const session = await getGuestSession();
   if (!session || session.hotelSlug !== params.hotelSlug) {
     redirect(`/g/${params.hotelSlug}`);

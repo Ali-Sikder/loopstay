@@ -10,7 +10,8 @@ function toDateInputValue(date: Date | null): string {
   return date ? date.toISOString().slice(0, 10) : "";
 }
 
-export default async function BillingQueryDetailPage({ params }: { params: { queryId: string } }) {
+export default async function BillingQueryDetailPage(props: { params: Promise<{ queryId: string }> }) {
+  const params = await props.params;
   const session = await getPlatformSession();
   if (!session) redirect("/platform/login");
 

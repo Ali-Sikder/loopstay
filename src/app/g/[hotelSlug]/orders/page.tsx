@@ -10,7 +10,8 @@ import EmptyState from "@/components/ui/EmptyState";
 import { ShoppingBagIcon } from "@/components/ui/Icon";
 import MenuBrowser from "./MenuBrowser";
 
-export default async function GuestOrdersPage({ params }: { params: { hotelSlug: string } }) {
+export default async function GuestOrdersPage(props: { params: Promise<{ hotelSlug: string }> }) {
+  const params = await props.params;
   const session = await getGuestSession();
   if (!session || session.hotelSlug !== params.hotelSlug) {
     redirect(`/g/${params.hotelSlug}`);

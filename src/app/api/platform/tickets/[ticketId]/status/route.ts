@@ -3,7 +3,8 @@ import { prisma } from "@/lib/prisma";
 import { getPlatformSession } from "@/lib/platform-session";
 import { TICKET_STATUSES, TICKET_PRIORITIES } from "@/lib/tickets";
 
-export async function POST(req: Request, { params }: { params: { ticketId: string } }) {
+export async function POST(req: Request, props: { params: Promise<{ ticketId: string }> }) {
+  const params = await props.params;
   const session = await getPlatformSession();
   if (!session) return NextResponse.json({ error: "Not signed in." }, { status: 401 });
 

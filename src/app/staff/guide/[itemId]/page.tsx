@@ -7,7 +7,8 @@ import Card from "@/components/ui/Card";
 import Badge from "@/components/ui/Badge";
 import GuideItemForm from "./GuideItemForm";
 
-export default async function StaffGuideItemDetail({ params }: { params: { itemId: string } }) {
+export default async function StaffGuideItemDetail(props: { params: Promise<{ itemId: string }> }) {
+  const params = await props.params;
   const session = await getStaffSession();
   if (!session) redirect("/staff/login");
   if (!canViewContent(session.role)) {

@@ -8,7 +8,8 @@ import { Table, Thead, Tbody, Tr, Th, Td } from "@/components/ui/Table";
 import { BedIcon } from "@/components/ui/Icon";
 import AddRoomForm from "./AddRoomForm";
 
-export default async function HotelRoomsPage({ params }: { params: { hotelId: string } }) {
+export default async function HotelRoomsPage(props: { params: Promise<{ hotelId: string }> }) {
+  const params = await props.params;
   const session = await getPlatformSession();
   if (!session) redirect("/platform/login");
 

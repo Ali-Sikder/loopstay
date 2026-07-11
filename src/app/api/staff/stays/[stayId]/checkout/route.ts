@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getStaffSession, canViewStays } from "@/lib/staff-session";
 import { checkoutStay } from "@/lib/checkout";
-export async function POST(_req: Request, { params }: { params: { stayId: string } }) {
+export async function POST(_req: Request, props: { params: Promise<{ stayId: string }> }) {
+  const params = await props.params;
   const session = await getStaffSession();
   if (!session) return NextResponse.json({ error: "Not signed in." }, { status: 401 });
   if (!canViewStays(session.role)) return NextResponse.json({ error: "Not permitted." }, { status: 403 });

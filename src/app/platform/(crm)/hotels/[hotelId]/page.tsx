@@ -25,7 +25,8 @@ const LEVEL_BADGE: Record<string, string> = {
   over: "bg-red-50 text-red-700 border-red-200",
 };
 
-export default async function HotelDetailPage({ params }: { params: { hotelId: string } }) {
+export default async function HotelDetailPage(props: { params: Promise<{ hotelId: string }> }) {
+  const params = await props.params;
   const session = await getPlatformSession();
   if (!session) redirect("/platform/login");
 

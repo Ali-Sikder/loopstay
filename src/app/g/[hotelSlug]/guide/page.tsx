@@ -6,7 +6,8 @@ import { GUIDE_CATEGORIES, GUIDE_CATEGORY_LABEL } from "@/lib/guide";
 import EmptyState from "@/components/ui/EmptyState";
 import { BookIcon } from "@/components/ui/Icon";
 
-export default async function GuestGuidePage({ params }: { params: { hotelSlug: string } }) {
+export default async function GuestGuidePage(props: { params: Promise<{ hotelSlug: string }> }) {
+  const params = await props.params;
   const session = await getGuestSession();
   if (!session || session.hotelSlug !== params.hotelSlug) redirect(`/g/${params.hotelSlug}`);
 
