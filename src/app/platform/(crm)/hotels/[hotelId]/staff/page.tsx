@@ -11,7 +11,8 @@ import { CheckSquareIcon } from "@/components/ui/Icon";
 import AddStaffForm from "./AddStaffForm";
 import StaffRowActions from "./StaffRowActions";
 
-export default async function HotelStaffPage({ params }: { params: { hotelId: string } }) {
+export default async function HotelStaffPage(props: { params: Promise<{ hotelId: string }> }) {
+  const params = await props.params;
   const session = await getPlatformSession();
   if (!session) redirect("/platform/login");
 

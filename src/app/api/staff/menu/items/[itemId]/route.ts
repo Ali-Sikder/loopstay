@@ -3,7 +3,8 @@ import { prisma } from "@/lib/prisma";
 import { getStaffSession, canEditContent } from "@/lib/staff-session";
 import { MENU_CATEGORIES, ORDER_DEPARTMENTS } from "@/lib/orders";
 
-export async function POST(req: Request, { params }: { params: { itemId: string } }) {
+export async function POST(req: Request, props: { params: Promise<{ itemId: string }> }) {
+  const params = await props.params;
   const session = await getStaffSession();
   if (!session) return NextResponse.json({ error: "Not signed in." }, { status: 401 });
   if (!canEditContent(session.role)) return NextResponse.json({ error: "Not permitted." }, { status: 403 });

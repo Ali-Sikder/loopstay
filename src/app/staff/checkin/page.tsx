@@ -23,7 +23,7 @@ export default async function CheckinPage() {
   return (
     <div className="max-w-lg">
       <PageHeader title="Check-in a guest" description={`${hotel?.name} · signed in as ${session.name}`} />
-      <CheckinForm hotelSlug={hotel?.slug ?? ""} rooms={rooms} />
+      <CheckinForm rooms={rooms} />
     </div>
   );
 }

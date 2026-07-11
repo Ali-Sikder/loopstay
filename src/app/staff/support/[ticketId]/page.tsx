@@ -8,7 +8,8 @@ import Badge from "@/components/ui/Badge";
 import Card from "@/components/ui/Card";
 import SupportTicketReplyForm from "./SupportTicketReplyForm";
 
-export default async function StaffSupportTicketPage({ params }: { params: { ticketId: string } }) {
+export default async function StaffSupportTicketPage(props: { params: Promise<{ ticketId: string }> }) {
+  const params = await props.params;
   const session = await getStaffSession();
   if (!session) redirect("/staff/login");
 

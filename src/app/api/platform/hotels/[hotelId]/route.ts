@@ -26,7 +26,8 @@ const ONBOARDING_FIELDS = [
 
 type Body = Record<string, unknown>;
 
-export async function POST(req: Request, { params }: { params: { hotelId: string } }) {
+export async function POST(req: Request, props: { params: Promise<{ hotelId: string }> }) {
+  const params = await props.params;
   const session = await getPlatformSession();
   if (!session) return NextResponse.json({ error: "Not signed in." }, { status: 401 });
 

@@ -21,7 +21,8 @@ function toNullableDate(value: unknown): Date | null {
   return typeof value === "string" && value ? new Date(value) : null;
 }
 
-export async function POST(req: Request, { params }: { params: { hotelId: string } }) {
+export async function POST(req: Request, props: { params: Promise<{ hotelId: string }> }) {
+  const params = await props.params;
   const session = await getPlatformSession();
   if (!session) return NextResponse.json({ error: "Not signed in." }, { status: 401 });
 

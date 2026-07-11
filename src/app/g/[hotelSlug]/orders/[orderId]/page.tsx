@@ -8,11 +8,12 @@ import { formatDateTime } from "@/lib/requests";
 import Badge from "@/components/ui/Badge";
 import GuestOrderReplyForm from "./GuestOrderReplyForm";
 
-export default async function GuestOrderThread({
-  params,
-}: {
-  params: { hotelSlug: string; orderId: string };
-}) {
+export default async function GuestOrderThread(
+  props: {
+    params: Promise<{ hotelSlug: string; orderId: string }>;
+  }
+) {
+  const params = await props.params;
   const session = await getGuestSession();
   if (!session || session.hotelSlug !== params.hotelSlug) {
     redirect(`/g/${params.hotelSlug}`);

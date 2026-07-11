@@ -2,7 +2,8 @@ import { notFound, redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getGuestSession } from "@/lib/guest-session";
 import GuestLoginForm from "./GuestLoginForm";
-export default async function GuestLoginPage({ params }: { params: { hotelSlug: string } }) {
+export default async function GuestLoginPage(props: { params: Promise<{ hotelSlug: string }> }) {
+  const params = await props.params;
   const hotel = await prisma.hotel.findUnique({
     where: { slug: params.hotelSlug },
     select: { name: true, slug: true, brandColor: true, logoUrl: true },
@@ -17,7 +18,7 @@ export default async function GuestLoginPage({ params }: { params: { hotelSlug: 
         <div className="mb-8 text-center">
           {hotel.logoUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={hotel.logoUrl} alt={hotel.name} className="mx-auto mb-4 h-14 w-auto" />
+            (<img src={hotel.logoUrl} alt={hotel.name} className="mx-auto mb-4 h-14 w-auto" />)
           ) : null}
           <h1 className="text-2xl font-semibold">{hotel.name}</h1>
           <p className="mt-1 text-sm text-slate-500">Enter your room number and access code to open your stay.</p>

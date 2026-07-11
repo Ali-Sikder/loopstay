@@ -3,7 +3,11 @@ import { prisma } from "@/lib/prisma";
 import { getPlatformSession } from "@/lib/platform-session";
 import { generateAccessCode, hashPassword } from "@/lib/hash";
 
-export async function POST(req: Request, { params }: { params: { hotelId: string; staffId: string } }) {
+export async function POST(
+  req: Request,
+  props: { params: Promise<{ hotelId: string; staffId: string }> }
+) {
+  const params = await props.params;
   const session = await getPlatformSession();
   if (!session) return NextResponse.json({ error: "Not signed in." }, { status: 401 });
 

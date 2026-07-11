@@ -9,13 +9,14 @@ import EmptyState from "@/components/ui/EmptyState";
 import { StarIcon } from "@/components/ui/Icon";
 import NewFeedbackForm from "./NewFeedbackForm";
 
-export default async function GuestFeedbackPage({
-  params,
-  searchParams,
-}: {
-  params: { hotelSlug: string };
-  searchParams: { new?: string };
-}) {
+export default async function GuestFeedbackPage(
+  props: {
+    params: Promise<{ hotelSlug: string }>;
+    searchParams: Promise<{ new?: string }>;
+  }
+) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   const session = await getGuestSession();
   if (!session || session.hotelSlug !== params.hotelSlug) {
     redirect(`/g/${params.hotelSlug}`);

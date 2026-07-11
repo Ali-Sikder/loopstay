@@ -14,11 +14,12 @@ import { inputClass } from "@/components/ui/FormField";
 import Button from "@/components/ui/Button";
 import { LifeBuoyIcon } from "@/components/ui/Icon";
 
-export default async function PlatformTicketsPage({
-  searchParams,
-}: {
-  searchParams: { hotelId?: string; status?: string; category?: string; priority?: string };
-}) {
+export default async function PlatformTicketsPage(
+  props: {
+    searchParams: Promise<{ hotelId?: string; status?: string; category?: string; priority?: string }>;
+  }
+) {
+  const searchParams = await props.searchParams;
   const session = await getPlatformSession();
   if (!session) redirect("/platform/login");
 

@@ -7,7 +7,8 @@ import EmptyState from "@/components/ui/EmptyState";
 import { InboxIcon } from "@/components/ui/Icon";
 import NewNoteForm from "./NewNoteForm";
 
-export default async function HotelNotesPage({ params }: { params: { hotelId: string } }) {
+export default async function HotelNotesPage(props: { params: Promise<{ hotelId: string }> }) {
+  const params = await props.params;
   const session = await getPlatformSession();
   if (!session) redirect("/platform/login");
 

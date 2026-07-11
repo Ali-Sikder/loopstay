@@ -28,11 +28,12 @@ import Badge from "@/components/ui/Badge";
 import StaffRequestPanel from "./StaffRequestPanel";
 import AssignmentPanel from "@/app/staff/AssignmentPanel";
 
-export default async function StaffRequestDetail({
-  params,
-}: {
-  params: { requestId: string };
-}) {
+export default async function StaffRequestDetail(
+  props: {
+    params: Promise<{ requestId: string }>;
+  }
+) {
+  const params = await props.params;
   const session = await getStaffSession();
   if (!session) redirect("/staff/login");
   if (!canViewRequests(session.role)) {

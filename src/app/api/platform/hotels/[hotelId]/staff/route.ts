@@ -5,7 +5,8 @@ import { ALL_STAFF_ROLES } from "@/lib/roles";
 import { canCreateStaff, STAFF_LIMIT_REACHED_ERROR } from "@/lib/limits";
 import { generateAccessCode, hashPassword } from "@/lib/hash";
 
-export async function POST(req: Request, { params }: { params: { hotelId: string } }) {
+export async function POST(req: Request, props: { params: Promise<{ hotelId: string }> }) {
+  const params = await props.params;
   const session = await getPlatformSession();
   if (!session) return NextResponse.json({ error: "Not signed in." }, { status: 401 });
 

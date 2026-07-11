@@ -1,9 +1,16 @@
 import { randomUUID } from "crypto";
 import { mkdir, unlink, writeFile } from "fs/promises";
 import path from "path";
+import { del, put } from "@vercel/blob";
 
 const UPLOAD_ROOT = path.join(process.cwd(), "public", "uploads");
 const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
+const CONTENT_TYPES: Record<string, string> = {
+  png: "image/png",
+  jpg: "image/jpeg",
+  gif: "image/gif",
+  webp: "image/webp",
+};
 
 // Signature is checked against real file bytes, not the client-supplied
 // Content-Type, so a renamed/spoofed file can't slip through as an image.
@@ -41,16 +48,34 @@ export async function saveUploadedImage(hotelId: string, file: File): Promise<st
     throw new UploadValidationError("File must be a PNG, JPEG, GIF, or WEBP image.");
   }
 
+  const filename = `${randomUUID()}.${ext}`;
+
+  if (process.env.BLOB_READ_WRITE_TOKEN) {
+    const blob = await put(`hotels/${hotelId}/${filename}`, buffer, {
+      access: "public",
+      addRandomSuffix: false,
+      contentType: CONTENT_TYPES[ext],
+      token: process.env.BLOB_READ_WRITE_TOKEN,
+    });
+    return blob.url;
+  }
+
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("BLOB_READ_WRITE_TOKEN is required for production uploads.");
+  }
+
   const hotelDir = path.join(UPLOAD_ROOT, hotelId);
   await mkdir(hotelDir, { recursive: true });
-
-  const filename = `${randomUUID()}.${ext}`;
   await writeFile(path.join(hotelDir, filename), buffer);
 
   return `/uploads/${hotelId}/${filename}`;
 }
 
 export async function deleteUploadedImage(publicPath: string): Promise<void> {
+  if (publicPath.startsWith("https://") && process.env.BLOB_READ_WRITE_TOKEN) {
+    await del(publicPath, { token: process.env.BLOB_READ_WRITE_TOKEN });
+    return;
+  }
   if (!publicPath.startsWith("/uploads/")) return;
   const filePath = path.join(process.cwd(), "public", publicPath);
   try {

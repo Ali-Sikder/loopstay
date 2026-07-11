@@ -6,11 +6,12 @@ import { CATEGORY_LABEL, FEEDBACK_STATUS_LABEL, FEEDBACK_STATUS_BADGE, ratingSta
 import { formatDateTime } from "@/lib/requests";
 import Badge from "@/components/ui/Badge";
 
-export default async function GuestFeedbackDetail({
-  params,
-}: {
-  params: { hotelSlug: string; feedbackId: string };
-}) {
+export default async function GuestFeedbackDetail(
+  props: {
+    params: Promise<{ hotelSlug: string; feedbackId: string }>;
+  }
+) {
+  const params = await props.params;
   const session = await getGuestSession();
   if (!session || session.hotelSlug !== params.hotelSlug) {
     redirect(`/g/${params.hotelSlug}`);

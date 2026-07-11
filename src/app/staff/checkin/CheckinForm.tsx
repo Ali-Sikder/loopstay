@@ -6,7 +6,7 @@ import Button from "@/components/ui/Button";
 import Alert from "@/components/ui/Alert";
 
 type Result = { accessCode: string; roomNumber: string; guestName: string; checkOutAt: string; returning: boolean; hotelSlug: string };
-export default function CheckinForm({ hotelSlug, rooms }: { hotelSlug: string; rooms: string[] }) {
+export default function CheckinForm({ rooms }: { rooms: string[] }) {
   const [name, setName] = useState(""); const [email, setEmail] = useState(""); const [phone, setPhone] = useState("");
   const [roomNumber, setRoomNumber] = useState(rooms[0] ?? ""); const [nights, setNights] = useState(1);
   const [error, setError] = useState<string | null>(null); const [loading, setLoading] = useState(false);

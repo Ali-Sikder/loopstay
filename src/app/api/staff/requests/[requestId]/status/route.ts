@@ -5,7 +5,8 @@ import { REQUEST_STATUSES, REQUEST_PRIORITIES, STATUS_LABEL } from "@/lib/reques
 type RequestStatus = string;
 type RequestPriority = string;
 
-export async function POST(req: Request, { params }: { params: { requestId: string } }) {
+export async function POST(req: Request, props: { params: Promise<{ requestId: string }> }) {
+  const params = await props.params;
   const session = await getStaffSession();
   if (!session) return NextResponse.json({ error: "Not signed in." }, { status: 401 });
   if (!canViewRequests(session.role)) return NextResponse.json({ error: "Not permitted." }, { status: 403 });

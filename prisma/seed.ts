@@ -156,7 +156,7 @@ async function main() {
   });
 
   // Sample request 2: maintenance, urgent, in progress, assigned to maintenance staff, overdue, with staff reply + internal note
-  const maintenance = await prisma.guestRequest.create({
+  await prisma.guestRequest.create({
     data: {
       hotelId: hotel.id, stayId: activeStay.id, guestProfileId: activeGuest.id,
       type: "MAINTENANCE", priority: "URGENT", status: "IN_PROGRESS", createdAt: minsAgo(90), updatedAt: minsAgo(20),

@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getGuestSession } from "@/lib/guest-session";
 
-export async function POST(req: Request, { params }: { params: { orderId: string } }) {
+export async function POST(req: Request, props: { params: Promise<{ orderId: string }> }) {
+  const params = await props.params;
   const session = await getGuestSession();
   if (!session) return NextResponse.json({ error: "Session expired." }, { status: 401 });
 

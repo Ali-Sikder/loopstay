@@ -10,7 +10,8 @@ import Card from "@/components/ui/Card";
 import Badge from "@/components/ui/Badge";
 import StaffOrderPanel from "./StaffOrderPanel";
 
-export default async function StaffOrderDetail({ params }: { params: { orderId: string } }) {
+export default async function StaffOrderDetail(props: { params: Promise<{ orderId: string }> }) {
+  const params = await props.params;
   const session = await getStaffSession();
   if (!session) redirect("/staff/login");
   if (!canViewOrders(session.role)) {

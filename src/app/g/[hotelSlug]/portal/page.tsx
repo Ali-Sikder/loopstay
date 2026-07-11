@@ -9,7 +9,8 @@ function formatCheckout(date: Date): string {
   return formatInDisplayTz(date, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 }
 
-export default async function PortalPage({ params }: { params: { hotelSlug: string } }) {
+export default async function PortalPage(props: { params: Promise<{ hotelSlug: string }> }) {
+  const params = await props.params;
   const session = await getGuestSession();
   if (!session || session.hotelSlug !== params.hotelSlug) redirect(`/g/${params.hotelSlug}`);
 
@@ -47,14 +48,14 @@ export default async function PortalPage({ params }: { params: { hotelSlug: stri
       <header className="overflow-hidden rounded-2xl bg-brand text-white shadow-sm">
         {hotel?.coverImageUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={hotel.coverImageUrl} alt="" className="h-32 w-full object-cover" />
+          (<img src={hotel.coverImageUrl} alt="" className="h-32 w-full object-cover" />)
         ) : null}
         <div className="p-6">
           <p className="text-sm/relaxed opacity-90">{isReturning ? `Welcome back, ${firstName}` : `Welcome, ${firstName}`}</p>
           <div className="mt-1 flex items-center gap-2">
             {hotel?.logoUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={hotel.logoUrl} alt="" className="h-8 w-8 rounded-full bg-white/10 object-contain" />
+              (<img src={hotel.logoUrl} alt="" className="h-8 w-8 rounded-full bg-white/10 object-contain" />)
             ) : null}
             <h1 className="text-xl font-semibold">{hotel?.name}</h1>
           </div>
@@ -64,7 +65,6 @@ export default async function PortalPage({ params }: { params: { hotelSlug: stri
           </div>
         </div>
       </header>
-
       {hotel?.featureGuestRequestsEnabled ? (
         <section className="mt-6 grid grid-cols-2 gap-3">
           <Link href={`/g/${params.hotelSlug}/requests`}
@@ -81,7 +81,6 @@ export default async function PortalPage({ params }: { params: { hotelSlug: stri
           </Link>
         </section>
       ) : null}
-
       <section className="mt-6">
         <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-500">Hotel information</h2>
         {info.length > 0 ? (
@@ -97,24 +96,22 @@ export default async function PortalPage({ params }: { params: { hotelSlug: stri
           <p className="text-sm text-slate-500">Hotel information will appear here once your hotel adds it.</p>
         )}
       </section>
-
       {hotel?.galleryImages && hotel.galleryImages.length > 0 ? (
         <section className="mt-6">
           <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-brand-secondary">Gallery</h2>
           <div className="flex gap-3 overflow-x-auto pb-1">
             {hotel.galleryImages.map((img) => (
               // eslint-disable-next-line @next/next/no-img-element
-              <img
+              (<img
                 key={img.id}
                 src={img.url}
                 alt=""
                 className="h-24 w-32 shrink-0 rounded-xl object-cover"
-              />
+              />)
             ))}
           </div>
         </section>
       ) : null}
-
       {hotel?.featureGuideEnabled || hotel?.featureFeedbackEnabled ? (
         <section className="mt-6 grid grid-cols-2 gap-3">
           {hotel?.featureGuideEnabled ? (
@@ -133,7 +130,6 @@ export default async function PortalPage({ params }: { params: { hotelSlug: stri
           ) : null}
         </section>
       ) : null}
-
       {hotel?.featureGuestOrderingEnabled ? (
         <section className="mt-6">
           <Link href={`/g/${params.hotelSlug}/orders`}
@@ -143,7 +139,6 @@ export default async function PortalPage({ params }: { params: { hotelSlug: stri
           </Link>
         </section>
       ) : null}
-
       <div className="mt-8"><LogoutButton hotelSlug={params.hotelSlug} /></div>
     </main>
   );

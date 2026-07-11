@@ -8,7 +8,8 @@ import Card from "@/components/ui/Card";
 import Badge from "@/components/ui/Badge";
 import MenuItemForm, { MenuItemValues } from "./MenuItemForm";
 
-export default async function StaffMenuItemDetail({ params }: { params: { itemId: string } }) {
+export default async function StaffMenuItemDetail(props: { params: Promise<{ itemId: string }> }) {
+  const params = await props.params;
   const session = await getStaffSession();
   if (!session) redirect("/staff/login");
   if (!canViewContent(session.role)) {
@@ -27,7 +28,6 @@ export default async function StaffMenuItemDetail({ params }: { params: { itemId
   return (
     <div className="max-w-xl">
       <PageHeader title={item.name} back={{ href: "/staff/menu", label: "Menu" }} />
-
       {canEditContent(session.role) ? (
         <MenuItemForm itemId={item.id} item={values} />
       ) : (
@@ -36,7 +36,7 @@ export default async function StaffMenuItemDetail({ params }: { params: { itemId
             <p className="text-sm text-slate-500">Your role ({session.role}) can view this item but not edit it.</p>
             {item.imageUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={item.imageUrl} alt="" className="h-24 w-24 rounded object-cover" />
+              (<img src={item.imageUrl} alt="" className="h-24 w-24 rounded object-cover" />)
             ) : null}
             <p className="text-xs font-medium uppercase tracking-wide text-slate-400">
               {MENU_CATEGORY_LABEL[item.category]} · {ORDER_DEPARTMENT_LABEL[item.department]}

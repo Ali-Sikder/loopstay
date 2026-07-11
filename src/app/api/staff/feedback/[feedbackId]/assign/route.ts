@@ -3,7 +3,8 @@ import { prisma } from "@/lib/prisma";
 import { getStaffSession } from "@/lib/staff-session";
 import { canAssign, DEPARTMENTS, DEPARTMENT_LABEL } from "@/lib/tasks";
 
-export async function POST(req: Request, { params }: { params: { feedbackId: string } }) {
+export async function POST(req: Request, props: { params: Promise<{ feedbackId: string }> }) {
+  const params = await props.params;
   const session = await getStaffSession();
   if (!session) return NextResponse.json({ error: "Not signed in." }, { status: 401 });
   if (!canAssign(session.role)) return NextResponse.json({ error: "Not permitted." }, { status: 403 });
