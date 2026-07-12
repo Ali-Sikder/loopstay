@@ -68,11 +68,19 @@ data isolation, and routes.
       All guest session/stay-expiry checks preserved (layout adds a check,
       pages keep their own).
 
+- [x] Staff shell: Coastal Navy sidebar (property pill, grouped nav, forest
+      active states, signed-in identity at bottom, mobile close button),
+      white topbar w/ Loomstay mark, ivory workspace; staff login on cream
+      w/ serif heading; `staff/loading.tsx` skeleton
+- [x] Staff dashboard: attention-first grid of linked StatCards (all real DB
+      metrics — open requests, my overdue/due-soon, checkouts due, feedback,
+      active orders, hotel-wide overdue, in-house), request priority chips,
+      checkout list
+
 ## Work in progress
-- Phase 4: staff shell + dashboard
+- Phase 5: staff operational modules
 
 ## Work remaining
-- Staff shell (navy sidebar w/ property pill + identity) + dashboard
 - Staff operational modules (requests master-detail, stays, tasks, checkin,
   feedback, guide, content, menu, orders, support)
 - Platform administration

@@ -1,37 +1,32 @@
 import Link from "next/link";
-import { ROLE_LABEL } from "@/lib/roles";
-import Badge from "@/components/ui/Badge";
 import { MenuIcon } from "@/components/ui/Icon";
 import StaffLogout from "./StaffLogout";
 
 export default function TopBar({
-  name, role, hotelName, onMenuClick,
+  hotelName, onMenuClick,
 }: {
-  name: string; role: string; hotelName: string; onMenuClick: () => void;
+  hotelName: string; onMenuClick: () => void;
 }) {
   return (
-    <header className="flex h-14 shrink-0 items-center justify-between border-b border-slate-200 bg-white px-4 lg:px-6">
+    <header className="flex h-14 shrink-0 items-center justify-between border-b border-mist bg-white px-4 lg:px-6">
       <div className="flex items-center gap-3">
         <button
           type="button" onClick={onMenuClick}
-          className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 lg:hidden"
+          className="rounded-lg p-2 text-slate-500 hover:bg-cream lg:hidden"
           aria-label="Open menu"
         >
           <MenuIcon />
         </button>
-        <Link href="/staff/dashboard" className="text-base font-semibold tracking-tight text-slate-900">
+        <Link href="/staff/dashboard" className="flex items-center gap-2 text-base font-bold tracking-tight text-ink">
+          <span className="flex h-7 w-7 items-center justify-center rounded-[8px_8px_8px_3px] bg-forest text-sm text-white" aria-hidden>
+            <span className="font-serif">L</span>
+          </span>
           Loomstay
         </Link>
-        <span className="hidden text-sm text-slate-400 sm:inline">·</span>
+        <span className="hidden text-sm text-slate-400 sm:inline" aria-hidden>·</span>
         <span className="hidden text-sm text-slate-500 sm:inline">{hotelName}</span>
       </div>
-      <div className="flex items-center gap-3">
-        <div className="hidden items-center gap-2 sm:flex">
-          <span className="text-sm font-medium text-slate-700">{name}</span>
-          <Badge tone="slate">{ROLE_LABEL[role] || role}</Badge>
-        </div>
-        <StaffLogout />
-      </div>
+      <StaffLogout />
     </header>
   );
 }
