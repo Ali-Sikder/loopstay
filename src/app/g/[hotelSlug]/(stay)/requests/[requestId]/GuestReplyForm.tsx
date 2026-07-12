@@ -2,22 +2,28 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { inputClass } from "@/components/ui/FormField";
+import { inputClass, inputErrorClass } from "@/components/ui/FormField";
 import Button from "@/components/ui/Button";
 import Alert from "@/components/ui/Alert";
 
-export default function GuestOrderReplyForm({ orderId }: { orderId: string }) {
+export default function GuestReplyForm({ requestId }: { requestId: string }) {
   const router = useRouter();
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
+  const [fieldError, setFieldError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+    if (!message.trim()) {
+      setFieldError("Please write a message first.");
+      return;
+    }
+    setFieldError(null);
     setLoading(true);
     try {
-      const res = await fetch(`/api/guest/orders/${orderId}/message`, {
+      const res = await fetch(`/api/guest/requests/${requestId}/message`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ message }),
@@ -30,7 +36,7 @@ export default function GuestOrderReplyForm({ orderId }: { orderId: string }) {
       const data = await res.json().catch(() => ({}));
       setError(data.error || "Could not send message.");
     } catch {
-      setError("Something went wrong. Please try again.");
+      setError("Something went wrong. Please check your connection and try again.");
     } finally {
       setLoading(false);
     }
@@ -38,16 +44,24 @@ export default function GuestOrderReplyForm({ orderId }: { orderId: string }) {
 
   return (
     <form onSubmit={onSubmit} className="space-y-2">
+      <label htmlFor="guest-reply" className="sr-only">Reply to the hotel</label>
       <textarea
+        id="guest-reply"
         value={message}
-        onChange={(e) => setMessage(e.target.value)}
-        required
+        onChange={(e) => {
+          setMessage(e.target.value);
+          if (fieldError && e.target.value.trim()) setFieldError(null);
+        }}
         rows={2}
         placeholder="Add a message…"
-        className={inputClass}
+        className={fieldError ? inputErrorClass : inputClass}
+        aria-invalid={!!fieldError}
       />
+      {fieldError ? <p className="text-xs font-medium text-red-600" role="alert">{fieldError}</p> : null}
       {error ? <Alert tone="error">{error}</Alert> : null}
-      <Button type="submit" disabled={loading} className="w-full">{loading ? "Sending…" : "Send"}</Button>
+      <Button type="submit" loading={loading} className="w-full">
+        {loading ? "Sending…" : "Send"}
+      </Button>
     </form>
   );
 }

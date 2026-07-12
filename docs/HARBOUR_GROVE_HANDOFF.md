@@ -48,13 +48,30 @@ data isolation, and routes.
 - [x] Status maps: requests/feedback/orders NEW → terracotta; URGENT priority
       → terracotta; IN_PROGRESS stays navy (sky remap)
 
+- [x] Guest portal redesign:
+      - `(stay)` route group added under `src/app/g/[hotelSlug]/` — URLs are
+        UNCHANGED (verified in build output); adds shared layout with brand
+        vars + `GuestBottomNav` + `loading.tsx` skeleton
+      - `src/lib/branding.ts`: `safeBrandColor` WCAG contrast fallback to
+        Deep Forest; `timeGreeting`/`displayHour` added to `src/lib/dates.ts`
+      - Login page: cream backdrop, serif welcome, card form
+      - Portal home: branded header (greeting, room/checkout chips), open-
+        requests shortcut, real Wi-Fi CopyButton, 2-col "How can we help?"
+        service grid (deep links w/ ?type= preselect), stay details, gallery
+      - Requests: list restyle, form w/ field validation + initialType,
+        detail w/ Received→In progress→Resolved timeline + sent confirmation
+        (?sent=1) + chat bubbles (guest=brand right, hotel=white left)
+      - Guide: category icon tiles (olive/mint/navy per category)
+      - Feedback: privacy explainer, 44px star rating, validation
+      - Orders: menu cards w/ selected state, 44px steppers, sticky cart
+        count pill, order detail w/ instructions + totals
+      All guest session/stay-expiry checks preserved (layout adds a check,
+      pages keep their own).
+
 ## Work in progress
-- Phase 3: guest portal redesign
+- Phase 4: staff shell + dashboard
 
 ## Work remaining
-- Guest portal redesign (login, portal home w/ service grid + Wi-Fi copy +
-  bottom nav, requests + status timeline + conversation, guide, orders,
-  feedback)
 - Staff shell (navy sidebar w/ property pill + identity) + dashboard
 - Staff operational modules (requests master-detail, stays, tasks, checkin,
   feedback, guide, content, menu, orders, support)
