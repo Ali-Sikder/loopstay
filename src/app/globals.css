@@ -2,6 +2,59 @@
 @tailwind components;
 @tailwind utilities;
 
-:root { --brand-color: #0f766e; --brand-secondary-color: #f59e0b; }
-html, body { height: 100%; }
-body { @apply bg-slate-50 text-slate-900 antialiased; }
+/* ─── Loomstay "Harbour Grove" tokens ─────────────────────────────────────
+   Single source of truth for product colours. Tailwind exposes the same
+   values as utilities (see tailwind.config.ts). Hotel branding may override
+   --brand-color / --brand-secondary-color per guest page only. */
+:root {
+  --hg-forest: #173d37;
+  --hg-navy: #18344a;
+  --hg-olive: #66745b;
+  --hg-ivory: #fffefa;
+  --hg-cream: #f6f3eb;
+  --hg-mint: #d8eee6;
+  --hg-white: #ffffff;
+  --hg-ink: #172a28;
+  --hg-muted: #687873;
+  --hg-mist: #dde3de;
+  --hg-terracotta: #d9825b;
+  --hg-amber: #d8a34e;
+  --hg-success: #4f917b;
+  --hg-error: #b75d56;
+  --hg-focus: #7fb8a4; /* mint focus ring, deepened for visibility */
+
+  --brand-color: var(--hg-forest);
+  --brand-secondary-color: var(--hg-olive);
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  @apply bg-ivory font-sans text-ink antialiased;
+}
+
+/* Serif display headings, matching the marketing site's Georgia hierarchy. */
+.hg-display {
+  @apply font-serif font-medium tracking-tight;
+}
+
+/* Visible 3px mint focus ring, product-wide. */
+:focus-visible {
+  outline: 3px solid var(--hg-focus);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
