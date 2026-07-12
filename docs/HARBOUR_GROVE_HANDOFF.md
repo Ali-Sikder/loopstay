@@ -37,9 +37,19 @@ data isolation, and routes.
 - [x] Repo audit (structure, UI kit, badge maps, shells, schema)
 - [x] Branch created
 - [x] Harbour Grove tokens: `tailwind.config.ts`, `src/app/globals.css`
+- [x] UI kit restyled: Button (loading/pressed/lift), Card (hover lift),
+      Badge (+terracotta/navy/olive tones), PageHeader (serif display),
+      EmptyState, StatCard (+href → linked workflow cards), Table, Tabs,
+      Alert, FormField (+error prop, 44px inputs, mint focus)
+- [x] New components: Spinner, Skeleton/SkeletonCard/SkeletonPage, Toast,
+      ConfirmDialog, CopyButton; new icons in Icon.tsx (Check, Wifi, Sparkles,
+      Wrench, Bell, ConciergeBell, MapPin, Coffee, Message, Clock,
+      ChevronRight, ArrowRight, Home, DoorOpen)
+- [x] Status maps: requests/feedback/orders NEW → terracotta; URGENT priority
+      → terracotta; IN_PROGRESS stays navy (sky remap)
 
 ## Work in progress
-- Phase 2: UI kit restyle + new shared components
+- Phase 3: guest portal redesign
 
 ## Work remaining
 - Guest portal redesign (login, portal home w/ service grid + Wi-Fi copy +

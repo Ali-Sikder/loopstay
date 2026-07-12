@@ -20,7 +20,7 @@ export const FEEDBACK_STATUS_LABEL: Record<FeedbackStatus, string> = {
   NEW: "New", ACKNOWLEDGED: "Acknowledged", RESOLVED: "Resolved", CLOSED: "Closed",
 };
 export const FEEDBACK_STATUS_BADGE: Record<FeedbackStatus, string> = {
-  NEW: "bg-amber-50 text-amber-700 border-amber-200",
+  NEW: "bg-terracotta-50 text-terracotta-700 border-terracotta-200",
   ACKNOWLEDGED: "bg-sky-50 text-sky-700 border-sky-200",
   RESOLVED: "bg-emerald-50 text-emerald-700 border-emerald-200",
   CLOSED: "bg-slate-100 text-slate-600 border-slate-200",
