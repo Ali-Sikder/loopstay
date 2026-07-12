@@ -33,10 +33,11 @@ yarn-error.log*
 # vercel
 .vercel
 
+# local tool caches
+/.npm-cache/
+/.npm-home/
+/.sites-runtime/
+
 # typescript
 next-env.d.ts
 /dist/
-/.wrangler/
-/.sites-runtime/
-/outputs/
-/work/
