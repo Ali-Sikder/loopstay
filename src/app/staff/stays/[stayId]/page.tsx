@@ -88,7 +88,7 @@ export default async function StayDetailPage(props: { params: Promise<{ stayId: 
             <ul className="space-y-2">
               {stay.requests.map((r) => (
                 <li key={r.id}>
-                  <Link href={`/staff/requests/${r.id}`} className="flex items-center justify-between rounded-xl border border-slate-200 p-3 transition hover:border-slate-300 hover:shadow-sm">
+                  <Link href={`/staff/requests/${r.id}`} className="flex items-center justify-between rounded-xl border border-slate-200 p-3 transition hover:border-forest-300 hover:shadow-lift">
                     <div className="flex items-center gap-2">
                       <Badge tone={PRIORITY_BADGE[r.priority]}>{PRIORITY_LABEL[r.priority]}</Badge>
                       <span className="text-sm font-medium">{TYPE_LABEL[r.type]}</span>
@@ -109,7 +109,7 @@ export default async function StayDetailPage(props: { params: Promise<{ stayId: 
             <ul className="space-y-2">
               {stay.feedback.map((f) => (
                 <li key={f.id}>
-                  <Link href={`/staff/feedback/${f.id}`} className="flex items-center justify-between rounded-xl border border-slate-200 p-3 transition hover:border-slate-300 hover:shadow-sm">
+                  <Link href={`/staff/feedback/${f.id}`} className="flex items-center justify-between rounded-xl border border-slate-200 p-3 transition hover:border-forest-300 hover:shadow-lift">
                     <div className="flex items-center gap-2">
                       <span className="text-amber-500">{ratingStars(f.rating)}</span>
                       <span className="text-sm font-medium">{CATEGORY_LABEL[f.category]}</span>
@@ -130,7 +130,7 @@ export default async function StayDetailPage(props: { params: Promise<{ stayId: 
             <ul className="space-y-2">
               {stay.orders.map((o) => (
                 <li key={o.id}>
-                  <Link href={`/staff/orders/${o.id}`} className="flex items-center justify-between rounded-xl border border-slate-200 p-3 transition hover:border-slate-300 hover:shadow-sm">
+                  <Link href={`/staff/orders/${o.id}`} className="flex items-center justify-between rounded-xl border border-slate-200 p-3 transition hover:border-forest-300 hover:shadow-lift">
                     <div className="flex items-center gap-2">
                       <span className="text-sm font-medium">{formatCurrency(o.totalAmount, o.currency)}</span>
                       <span className="text-xs text-slate-400">{formatDate(o.createdAt)}</span>

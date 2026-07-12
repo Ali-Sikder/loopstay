@@ -30,8 +30,8 @@ const TEXT_FIELDS: { key: keyof HotelContent; label: string; textarea?: boolean 
 ];
 
 const COLOR_FIELDS: { key: "brandColor" | "secondaryColor"; label: string; fallback: string }[] = [
-  { key: "brandColor", label: "Brand color", fallback: "#0f766e" },
-  { key: "secondaryColor", label: "Secondary color (optional)", fallback: "#f59e0b" },
+  { key: "brandColor", label: "Brand color", fallback: "#173D37" },
+  { key: "secondaryColor", label: "Secondary color (optional)", fallback: "#66745B" },
 ];
 
 const IMAGE_FIELDS: { key: "logoUrl" | "coverImageUrl"; kind: "logo" | "cover"; label: string; placeholder: string }[] = [

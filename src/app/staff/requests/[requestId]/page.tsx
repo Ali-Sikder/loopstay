@@ -5,6 +5,7 @@ import {
   getStaffSession,
   canViewRequests,
   canActOnRequest,
+  visibleRequestTypes,
 } from "@/lib/staff-session";
 import {
   TYPE_LABEL,
@@ -58,13 +59,27 @@ export default async function StaffRequestDetail(
   const overdue = isOverdue(request.dueAt, open);
   const dueSoon = isDueSoon(request.dueAt, open);
   const staffCanAssign = canAssign(session.role);
-  const staffOptions = staffCanAssign
-    ? (await prisma.staffUser.findMany({
-        where: { hotelId: session.hotelId, role: { not: "CONTENT_ADMIN" } },
-        select: { id: true, name: true, role: true },
-        orderBy: { name: "asc" },
-      }))
-    : [];
+  const allowedTypes = visibleRequestTypes(session.role);
+  const [staffOptions, openRequests] = await Promise.all([
+    staffCanAssign
+      ? prisma.staffUser.findMany({
+          where: { hotelId: session.hotelId, role: { not: "CONTENT_ADMIN" } },
+          select: { id: true, name: true, role: true },
+          orderBy: { name: "asc" },
+        })
+      : Promise.resolve([]),
+    // Master list rail (large screens): open requests in this staff member's scope.
+    prisma.guestRequest.findMany({
+      where: {
+        hotelId: session.hotelId,
+        status: { in: ["NEW", "IN_PROGRESS"] },
+        ...(allowedTypes ? { type: { in: allowedTypes } } : {}),
+      },
+      include: { stay: { include: { room: true } } },
+      orderBy: { updatedAt: "desc" },
+      take: 30,
+    }),
+  ]);
 
   const reportItems = [
     { label: "Guest", value: request.guestProfile.name },
@@ -76,7 +91,46 @@ export default async function StaffRequestDetail(
   ];
 
   return (
-    <div>
+    <div className="lg:grid lg:grid-cols-[260px,1fr] lg:items-start lg:gap-6">
+      {/* Master rail: open requests in scope (large screens only) */}
+      <aside className="hidden lg:block" aria-label="Open requests">
+        <p className="mb-2 text-xs font-bold uppercase tracking-[0.12em] text-slate-500">
+          Open requests ({openRequests.length})
+        </p>
+        <ul className="max-h-[75vh] space-y-1.5 overflow-y-auto pr-1">
+          {openRequests.map((r) => {
+            const active = r.id === request.id;
+            return (
+              <li key={r.id}>
+                <Link
+                  href={`/staff/requests/${r.id}`}
+                  aria-current={active ? "page" : undefined}
+                  className={`flex items-center gap-2.5 rounded-xl border p-2.5 text-sm transition ${
+                    active
+                      ? "border-forest bg-mint/60"
+                      : "border-mist bg-white hover:border-forest-300 hover:bg-cream/60"
+                  }`}
+                >
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-mint text-[11px] font-bold text-forest">
+                    {r.stay.room.number}
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block truncate font-semibold text-ink">{TYPE_LABEL[r.type]}</span>
+                    <span className="block text-xs text-slate-500">{STATUS_LABEL[r.status]}</span>
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
+          {openRequests.length === 0 ? (
+            <li className="rounded-xl border border-dashed border-slate-300 p-3 text-xs text-slate-500">
+              No open requests.
+            </li>
+          ) : null}
+        </ul>
+      </aside>
+
+      <div className="min-w-0">
       <PageHeader
         title={TYPE_LABEL[request.type]}
         back={{ href: "/staff/requests", label: "Requests" }}
@@ -151,6 +205,7 @@ export default async function StaffRequestDetail(
           dueAtValue={request.dueAt ? toDatetimeLocalValue(request.dueAt) : ""}
         />
       ) : null}
+      </div>
     </div>
   );
 }

@@ -30,7 +30,7 @@ function OrderList({ rows, empty }: { rows: Row[]; empty: string }) {
       {rows.map((r) => (
         <li key={r.id}>
           <Link href={`/staff/orders/${r.id}`}
-            className="flex items-center justify-between rounded-xl border border-slate-200 bg-white p-4 transition hover:border-slate-300 hover:shadow-sm">
+            className="flex items-center justify-between rounded-2xl border border-mist bg-white p-4 shadow-card transition hover:-translate-y-0.5 hover:border-forest-300 hover:shadow-lift">
             <div>
               <p className="font-medium">{r.itemSummary}</p>
               <p className="mt-1 text-sm text-slate-500">
@@ -85,12 +85,12 @@ export default async function StaffOrdersPage() {
 
       <div className="space-y-8">
         <section>
-          <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-amber-600">Open ({open.length})</h2>
+          <h2 className="mb-3 text-xs font-bold uppercase tracking-[0.12em] text-terracotta-600">Open ({open.length})</h2>
           <OrderList rows={open} empty="No open orders." />
         </section>
 
         <section>
-          <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-500">Resolved ({resolved.length})</h2>
+          <h2 className="mb-3 text-xs font-bold uppercase tracking-[0.12em] text-slate-500">Resolved ({resolved.length})</h2>
           <OrderList rows={resolved} empty="Nothing resolved yet." />
         </section>
       </div>

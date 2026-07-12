@@ -13,7 +13,7 @@ export default async function PlatformLayout({ children }: { children: React.Rea
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3 sm:px-6">
           <span className="flex items-center gap-2 text-sm font-semibold tracking-tight">
             <svg viewBox="0 0 32 32" className="h-6 w-6" aria-hidden="true">
-              <rect x="2" y="2" width="28" height="28" rx="8" fill="#14b8a6" />
+              <rect x="2" y="2" width="28" height="28" rx="8" fill="#173D37" />
               <path d="M10 9v11a3 3 0 0 0 3 3h9" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
             </svg>
             Loomstay back office

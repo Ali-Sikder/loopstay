@@ -43,7 +43,7 @@ export default async function StaffSupportPage() {
           {tickets.map((t) => (
             <li key={t.id}>
               <Link href={`/staff/support/${t.id}`}
-                className="block rounded-xl border border-slate-200 bg-white p-4 transition hover:border-slate-300 hover:shadow-sm">
+                className="block rounded-2xl border border-mist bg-white p-4 shadow-card transition hover:-translate-y-0.5 hover:border-forest-300 hover:shadow-lift">
                 <div className="flex items-center justify-between">
                   <p className="font-medium">{t.title}</p>
                   <Badge tone={TICKET_STATUS_BADGE[t.status]}>{TICKET_STATUS_LABEL[t.status] || t.status}</Badge>

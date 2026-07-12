@@ -45,7 +45,7 @@ export default async function StaffGuidePage() {
         <ul className="space-y-2">
           {items.map((item) => {
             const row = (
-              <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-white p-4 transition hover:border-slate-300 hover:shadow-sm">
+              <div className="flex items-center justify-between rounded-2xl border border-mist bg-white p-4 shadow-card transition hover:-translate-y-0.5 hover:border-forest-300 hover:shadow-lift">
                 <div>
                   <p className="font-medium">{item.title}</p>
                   <p className="mt-1 text-sm text-slate-500">{GUIDE_CATEGORY_LABEL[item.category]}</p>

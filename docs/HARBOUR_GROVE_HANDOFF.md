@@ -77,8 +77,22 @@ data isolation, and routes.
       active orders, hotel-wide overdue, in-house), request priority chips,
       checkout list
 
+- [x] Staff operational modules:
+      - Requests inbox: ticket-style rows (room chip, priority/overdue
+        badges, assignee), terracotta "Open" section header
+      - Request detail: master-detail on lg screens (left rail of open
+        in-scope requests, active highlighted; routes unchanged)
+      - StaffRequestPanel / StaffFeedbackPanel / StaffOrderPanel: success
+        Toasts, Button loading states, field validation on reply/note
+      - CheckoutButton: proper ConfirmDialog + success toast (destructive
+        action confirmation)
+      - Section headers + card hover styles normalised across stays, tasks,
+        feedback, orders, guide, menu, support
+      - Off-palette fixes: brand SVG marks → Deep Forest, tasks rose →
+        terracotta, ContentForm colour fallbacks → #173D37/#66745B
+
 ## Work in progress
-- Phase 5: staff operational modules
+- Phase 6/7: platform administration
 
 ## Work remaining
 - Staff operational modules (requests master-detail, stays, tasks, checkin,
