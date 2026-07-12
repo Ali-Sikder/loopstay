@@ -97,12 +97,13 @@ data isolation, and routes.
       terracotta (tickets, billing queries). Security boundary untouched —
       platform stays fully separate from hotel staff navigation.
 
+- [x] Final validation (see below)
+
 ## Work in progress
-- Phase 8: final validation + draft PR
+- (none — all planned implementation work complete)
 
 ## Work remaining
-- Final validation (lint, typecheck, build, tests, audit, /website check) +
-  draft PR
+- (none — branch is ready for review as a draft PR)
 
 ## Files/routes changed so far
 - `tailwind.config.ts` — full Harbour Grove palette
@@ -110,13 +111,24 @@ data isolation, and routes.
   reduced motion
 - `docs/HARBOUR_GROVE_HANDOFF.md` — this file
 
-## Validation completed
-- Phase 1: `npm run lint`, `npm run typecheck` after token changes.
+## Validation completed (final)
+- `npm run lint` — pass (0 warnings)
+- `npm run typecheck` — pass
+- `npm run build` — pass; route list confirms all guest/staff/platform URLs
+  unchanged (the `(stay)` route group does not alter URLs)
+- `npm audit --omit=dev` — 0 vulnerabilities
+- `npm test` — no test script exists in the main app (nothing to run)
+- Runtime smoke (local `next start` + seeded dev DB): `/`, `/g/seaside`,
+  `/staff/login`, `/platform/login` all 200 with Harbour Grove markup;
+  staff login API → dashboard → requests → request detail (master-detail
+  rail, reply/note panels) all 200
+- `git diff main -- website/` — empty; `/website` untouched
+- No `.env`/secrets committed (working tree checked each checkpoint)
 
 ## Known errors / failing checks
-- None known at this checkpoint.
+- None known. Note: no automated test suite exists in the main app.
 
 ## Next action
-Phase 2: restyle `src/components/ui/*` (Button, Card, Badge, PageHeader,
-EmptyState, StatCard, Table, Tabs, Alert, FormField) and add Toast,
-ConfirmDialog, Skeleton, CopyButton, Spinner. Then commit checkpoint 2.
+Review the draft PR. Optional follow-ups (not started): Toast on guest-side
+actions beyond requests, master-detail rails for feedback/orders like
+requests, visual regression screenshots.
