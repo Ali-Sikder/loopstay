@@ -36,7 +36,7 @@ export const BILLING_QUERY_STATUS_LABEL: Record<BillingQueryStatus, string> = {
   NEW: "New", IN_PROGRESS: "In progress", WAITING_FOR_HOTEL: "Waiting for hotel", RESOLVED: "Resolved", CLOSED: "Closed",
 };
 export const BILLING_QUERY_STATUS_BADGE: Record<BillingQueryStatus, string> = {
-  NEW: "bg-amber-50 text-amber-700 border-amber-200",
+  NEW: "bg-terracotta-50 text-terracotta-700 border-terracotta-200",
   IN_PROGRESS: "bg-sky-50 text-sky-700 border-sky-200",
   WAITING_FOR_HOTEL: "bg-violet-50 text-violet-700 border-violet-200",
   RESOLVED: "bg-emerald-50 text-emerald-700 border-emerald-200",

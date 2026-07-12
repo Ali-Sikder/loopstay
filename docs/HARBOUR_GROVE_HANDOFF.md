@@ -91,14 +91,18 @@ data isolation, and routes.
       - Off-palette fixes: brand SVG marks → Deep Forest, tasks rose →
         terracotta, ContentForm colour fallbacks → #173D37/#66745B
 
+- [x] Platform administration: Coastal Navy header + login (mint mark, white
+      card form on navy, kit components), forest active nav pill, sky-200
+      secondary text, `loading.tsx` skeleton, NEW/URGENT platform badges →
+      terracotta (tickets, billing queries). Security boundary untouched —
+      platform stays fully separate from hotel staff navigation.
+
 ## Work in progress
-- Phase 6/7: platform administration
+- Phase 8: final validation + draft PR
 
 ## Work remaining
-- Staff operational modules (requests master-detail, stays, tasks, checkin,
-  feedback, guide, content, menu, orders, support)
-- Platform administration
-- Final validation (lint, typecheck, build, tests, audit) + draft PR
+- Final validation (lint, typecheck, build, tests, audit, /website check) +
+  draft PR
 
 ## Files/routes changed so far
 - `tailwind.config.ts` — full Harbour Grove palette
