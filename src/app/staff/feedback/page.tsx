@@ -33,7 +33,7 @@ function FeedbackList({ rows, empty }: { rows: Row[]; empty: string }) {
         <li key={f.id}>
           <Link
             href={`/staff/feedback/${f.id}`}
-            className="flex items-center justify-between rounded-xl border border-slate-200 bg-white p-4 transition hover:border-slate-300 hover:shadow-sm"
+            className="flex items-center justify-between rounded-2xl border border-mist bg-white p-4 shadow-card transition hover:-translate-y-0.5 hover:border-forest-300 hover:shadow-lift"
           >
             <div>
               <div className="flex items-center gap-2">
@@ -101,12 +101,12 @@ export default async function StaffFeedbackPage() {
 
       <div className="space-y-8">
         <section>
-          <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-amber-600">Needs attention ({open.length})</h2>
+          <h2 className="mb-3 text-xs font-bold uppercase tracking-[0.12em] text-terracotta-600">Needs attention ({open.length})</h2>
           <FeedbackList rows={open} empty="Nothing needs attention." />
         </section>
 
         <section>
-          <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-500">Resolved ({resolved.length})</h2>
+          <h2 className="mb-3 text-xs font-bold uppercase tracking-[0.12em] text-slate-500">Resolved ({resolved.length})</h2>
           <FeedbackList rows={resolved} empty="Nothing resolved yet." />
         </section>
       </div>

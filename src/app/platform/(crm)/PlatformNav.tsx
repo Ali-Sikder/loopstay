@@ -22,7 +22,7 @@ export default function PlatformNav() {
       {ITEMS.map((item) => (
         <Link key={item.href} href={item.href}
           className={`rounded-md px-2.5 py-1.5 font-medium transition ${
-            isActive(item.href) ? "bg-white/15 text-white" : "text-slate-300 hover:bg-white/10 hover:text-white"
+            isActive(item.href) ? "bg-forest text-white" : "text-sky-200 hover:bg-white/10 hover:text-white"
           }`}>
           {item.label}
         </Link>

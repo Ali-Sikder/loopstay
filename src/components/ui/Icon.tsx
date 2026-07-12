@@ -131,3 +131,129 @@ export function XIcon(props: SVGProps<SVGSVGElement>) {
     </IconBase>
   );
 }
+
+export function CheckIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <IconBase {...props}>
+      <path d="M4 10.5l4 4L16 6" />
+    </IconBase>
+  );
+}
+
+export function WifiIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <IconBase {...props}>
+      <path d="M3 8.5a10 10 0 0 1 14 0" />
+      <path d="M5.5 11.5a6.5 6.5 0 0 1 9 0" />
+      <path d="M8 14.2a3 3 0 0 1 4 0" />
+      <circle cx="10" cy="16.5" r="0.6" fill="currentColor" />
+    </IconBase>
+  );
+}
+
+export function SparklesIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <IconBase {...props}>
+      <path d="M10 3l1.6 3.9L15.5 8.5l-3.9 1.6L10 14l-1.6-3.9L4.5 8.5l3.9-1.6L10 3z" />
+      <path d="M15.5 13.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7.7-1.8z" />
+    </IconBase>
+  );
+}
+
+export function WrenchIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <IconBase {...props}>
+      <path d="M13.5 3.2a4.2 4.2 0 0 0-5.6 5.2L3.4 12.9a1.8 1.8 0 0 0 2.6 2.6l4.5-4.5a4.2 4.2 0 0 0 5.2-5.6l-2.4 2.4-2.3-.6-.6-2.3 3.1-1.7z" />
+    </IconBase>
+  );
+}
+
+export function BellIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <IconBase {...props}>
+      <path d="M10 3a4.5 4.5 0 0 0-4.5 4.5c0 4-1.7 5.3-1.7 5.3h12.4s-1.7-1.3-1.7-5.3A4.5 4.5 0 0 0 10 3z" />
+      <path d="M8.5 15.8a1.7 1.7 0 0 0 3 0" />
+    </IconBase>
+  );
+}
+
+export function ConciergeBellIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <IconBase {...props}>
+      <path d="M3 14.5h14" />
+      <path d="M4.5 14.5a5.5 5.5 0 0 1 11 0" />
+      <path d="M10 9V7.5M8.7 7.5h2.6" />
+    </IconBase>
+  );
+}
+
+export function MapPinIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <IconBase {...props}>
+      <path d="M10 17.5s-5.5-4.7-5.5-9a5.5 5.5 0 0 1 11 0c0 4.3-5.5 9-5.5 9z" />
+      <circle cx="10" cy="8.5" r="2" />
+    </IconBase>
+  );
+}
+
+export function CoffeeIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <IconBase {...props}>
+      <path d="M4 8h9v4.5a3.5 3.5 0 0 1-3.5 3.5h-2A3.5 3.5 0 0 1 4 12.5V8z" />
+      <path d="M13 9h1.5a2 2 0 0 1 0 4H13" />
+      <path d="M6.5 3.5v2M9.5 3.5v2" />
+    </IconBase>
+  );
+}
+
+export function MessageIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <IconBase {...props}>
+      <path d="M3.5 5.5A1.5 1.5 0 0 1 5 4h10a1.5 1.5 0 0 1 1.5 1.5v7A1.5 1.5 0 0 1 15 14H8l-3.5 3v-3H5a1.5 1.5 0 0 1-1.5-1.5v-7z" />
+    </IconBase>
+  );
+}
+
+export function ClockIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <IconBase {...props}>
+      <circle cx="10" cy="10" r="7" />
+      <path d="M10 6.5V10l2.5 1.5" />
+    </IconBase>
+  );
+}
+
+export function ChevronRightIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <IconBase {...props}>
+      <path d="M7.5 5l5 5-5 5" />
+    </IconBase>
+  );
+}
+
+export function ArrowRightIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <IconBase {...props}>
+      <path d="M3.5 10h13M11.5 5l5 5-5 5" />
+    </IconBase>
+  );
+}
+
+export function HomeIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <IconBase {...props}>
+      <path d="M3.5 9.5 10 3.5l6.5 6v6.5a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1V9.5z" />
+      <path d="M8 17v-4.5h4V17" />
+    </IconBase>
+  );
+}
+
+export function DoorOpenIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <IconBase {...props}>
+      <path d="M3.5 17h13" />
+      <path d="M6 17V4.5A1.5 1.5 0 0 1 7.5 3h5A1.5 1.5 0 0 1 14 4.5V17" />
+      <circle cx="11.5" cy="10.5" r="0.6" fill="currentColor" />
+    </IconBase>
+  );
+}

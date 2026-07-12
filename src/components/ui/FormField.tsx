@@ -4,18 +4,26 @@ import type { ReactNode } from "react";
 // forms keep their own state/validation logic and just apply this string
 // instead of retyping the same Tailwind recipe in every file.
 export const inputClass =
-  "w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-brand focus:ring-1 focus:ring-brand";
+  "w-full min-h-[44px] rounded-[10px] border border-slate-300 bg-white px-3 py-2.5 text-sm text-ink placeholder:text-slate-400 outline-none transition focus:border-forest-400 focus:ring-2 focus:ring-mint";
+
+// Variant for inputs currently failing validation.
+export const inputErrorClass =
+  "w-full min-h-[44px] rounded-[10px] border border-red-400 bg-white px-3 py-2.5 text-sm text-ink placeholder:text-slate-400 outline-none transition focus:border-red-500 focus:ring-2 focus:ring-red-100";
 
 export default function FormField({
-  label, hint, children, htmlFor,
+  label, hint, error, children, htmlFor,
 }: {
-  label: string; hint?: string; children: ReactNode; htmlFor?: string;
+  label: string; hint?: string; error?: string | null; children: ReactNode; htmlFor?: string;
 }) {
   return (
     <div>
-      <label htmlFor={htmlFor} className="block text-sm font-medium text-slate-700">{label}</label>
+      <label htmlFor={htmlFor} className="block text-sm font-semibold text-slate-700">{label}</label>
       <div className="mt-1">{children}</div>
-      {hint ? <p className="mt-1 text-xs text-slate-400">{hint}</p> : null}
+      {error ? (
+        <p className="mt-1 text-xs font-medium text-red-600" role="alert">{error}</p>
+      ) : hint ? (
+        <p className="mt-1 text-xs text-slate-500">{hint}</p>
+      ) : null}
     </div>
   );
 }

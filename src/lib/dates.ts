@@ -24,3 +24,19 @@ export function endOfTodayInDisplayTz(now: Date = new Date()): Date {
   local.setUTCHours(23, 59, 59, 999);
   return new Date(local.getTime() - offset);
 }
+
+/** Hour of day (0-23) in the display timezone, for greetings. */
+export function displayHour(date: Date = new Date()): number {
+  return parseInt(
+    new Intl.DateTimeFormat("en-US", { timeZone: DISPLAY_TZ, hour: "numeric", hour12: false }).format(date),
+    10
+  ) % 24;
+}
+
+/** "Good morning" / "Good afternoon" / "Good evening" in the hotel's timezone. */
+export function timeGreeting(date: Date = new Date()): string {
+  const h = displayHour(date);
+  if (h < 12) return "Good morning";
+  if (h < 17) return "Good afternoon";
+  return "Good evening";
+}

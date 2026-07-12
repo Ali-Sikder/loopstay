@@ -4,7 +4,7 @@ function Wordmark({ className = "" }: { className?: string }) {
   return (
     <span className={`inline-flex items-center gap-2 ${className}`}>
       <svg viewBox="0 0 32 32" className="h-7 w-7" aria-hidden="true">
-        <rect x="2" y="2" width="28" height="28" rx="8" fill="#0f766e" />
+        <rect x="2" y="2" width="28" height="28" rx="8" fill="#173D37" />
         <path d="M10 9v11a3 3 0 0 0 3 3h9" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
       </svg>
       <span className="text-lg font-semibold tracking-tight text-slate-900">Loomstay</span>

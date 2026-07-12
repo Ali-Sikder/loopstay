@@ -22,7 +22,7 @@ export default async function StaffDashboardPage() {
   if (!showStays && !showRequests && !showFeedback) {
     return (
       <div>
-        <PageHeader title="Dashboard" />
+        <PageHeader title="Dashboard" eyebrow="Today at your hotel" />
         <EmptyState title="No dashboard access" description={`Your role (${session.role}) does not have access to any dashboard data.`} />
       </div>
     );
@@ -45,76 +45,70 @@ export default async function StaffDashboardPage() {
 
   const scopeDescription = allowedTypes ? allowedTypes.map((t) => TYPE_LABEL[t] ?? t).join(", ") : "All departments";
 
+  // Everything below is computed from real hotel data — no invented metrics.
   return (
     <div>
-      <PageHeader title="Dashboard" description={`Welcome back, ${session.name} · ${scopeDescription}`} />
+      <PageHeader
+        eyebrow="Today at your hotel"
+        title={`Welcome back, ${session.name.split(" ")[0]}`}
+        description={scopeDescription}
+      />
+
+      {/* What needs attention first */}
+      <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {requests ? (
+          <StatCard label="Open requests" value={requests.total} tone={requests.total > 0 ? "terracotta" : "default"} icon={<InboxIcon />} href="/staff/requests" />
+        ) : null}
+        {myTasks ? (
+          <StatCard label="Overdue (mine)" value={myTasks.overdueCount} tone={myTasks.overdueCount > 0 ? "red" : "default"} icon={<CheckSquareIcon />} href="/staff/tasks" />
+        ) : null}
+        {stays ? (
+          <StatCard label="Checkouts due today" value={stays.due.length} tone={stays.due.length > 0 ? "amber" : "default"} icon={<BedIcon />} href="/staff/stays" />
+        ) : null}
+        {feedbackNeedsAttention !== null ? (
+          <StatCard label="Feedback to answer" value={feedbackNeedsAttention} tone={feedbackNeedsAttention > 0 ? "terracotta" : "default"} icon={<StarIcon />} href="/staff/feedback" />
+        ) : null}
+        {openOrderCount !== null ? (
+          <StatCard label="Active orders" value={openOrderCount} tone={openOrderCount > 0 ? "sky" : "default"} icon={<ShoppingBagIcon />} href="/staff/orders" />
+        ) : null}
+        {myTasks ? (
+          <StatCard label="Due soon (mine)" value={myTasks.dueSoonCount} tone={myTasks.dueSoonCount > 0 ? "amber" : "default"} icon={<CheckSquareIcon />} href="/staff/tasks" />
+        ) : null}
+        {hotelOverdueCount !== null ? (
+          <StatCard label="Overdue (hotel-wide)" value={hotelOverdueCount} tone={hotelOverdueCount > 0 ? "red" : "default"} icon={<CheckSquareIcon />} href="/staff/tasks" />
+        ) : null}
+        {stays ? (
+          <StatCard label="In-house guests" value={stays.inHouseCount} tone="emerald" icon={<BedIcon />} href="/staff/stays" />
+        ) : null}
+      </div>
 
       <div className="space-y-6">
-        {stays ? (
-          <Card title="Stays" description="Today's check-outs and in-house guests" bodyClassName="p-5">
-            <div className="mb-4 grid grid-cols-2 gap-3">
-              <StatCard label="Due checkouts today" value={stays.due.length} tone="amber" icon={<BedIcon />} />
-              <StatCard label="In-house" value={stays.inHouseCount} tone="emerald" icon={<BedIcon />} />
-            </div>
-            {stays.due.length > 0 ? (
-              <ul className="space-y-2">
-                {stays.due.map((s) => (
-                  <li key={s.id} className="flex items-center justify-between rounded-lg border border-slate-200 px-3 py-2 text-sm">
-                    <span className="font-medium text-slate-800">{s.guestName}</span>
-                    <span className="text-slate-500">Room {s.roomNumber} · out {formatDate(s.checkOutAt)}</span>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="text-sm text-slate-400">No checkouts due today.</p>
-            )}
-          </Card>
-        ) : null}
-
         {requests ? (
           <Card title="Guest requests" description="Open requests across your department scope" bodyClassName="p-5">
-            <div className="mb-4 grid grid-cols-2 gap-3">
-              <StatCard label="Open requests" value={requests.total} icon={<InboxIcon />} />
-              <StatCard label="Awaiting staff reply" value={requests.awaitingReplyCount} tone="sky" icon={<InboxIcon />} />
-            </div>
             <div className="mb-3 flex flex-wrap gap-2">
               {(["URGENT", "NORMAL", "LOW"] as const).map((p) => (
                 <Badge key={p} tone={PRIORITY_BADGE[p]}>{PRIORITY_LABEL[p]}: {requests.byPriority[p] ?? 0}</Badge>
               ))}
+              <Badge tone="navy">Awaiting reply: {requests.awaitingReplyCount}</Badge>
             </div>
             {requests.oldestOpenAt ? (
               <p className="text-sm text-slate-500">Oldest open request: {formatAge(requests.oldestOpenAt)} old.</p>
             ) : (
-              <p className="text-sm text-slate-400">No open requests.</p>
+              <p className="text-sm text-slate-500">No open requests — all caught up.</p>
             )}
           </Card>
         ) : null}
 
-        {feedbackNeedsAttention !== null ? (
-          <Card title="Feedback" description="Guest feedback that needs a response" bodyClassName="p-5">
-            <StatCard label="Needs attention" value={feedbackNeedsAttention} tone="red" icon={<StarIcon />} />
-          </Card>
-        ) : null}
-
-        {openOrderCount !== null ? (
-          <Card title="Orders" description="Room service, minibar & amenity orders" bodyClassName="p-5">
-            <StatCard label="Open orders" value={openOrderCount} tone="emerald" icon={<ShoppingBagIcon />} />
-          </Card>
-        ) : null}
-
-        {myTasks ? (
-          <Card title="My tasks" description="Requests and feedback assigned to you" bodyClassName="p-5">
-            <div className="grid grid-cols-3 gap-3">
-              <StatCard label="Assigned to me" value={myTasks.assignedCount} icon={<CheckSquareIcon />} />
-              <StatCard label="Overdue" value={myTasks.overdueCount} tone="red" icon={<CheckSquareIcon />} />
-              <StatCard label="Due soon" value={myTasks.dueSoonCount} tone="amber" icon={<CheckSquareIcon />} />
-            </div>
-          </Card>
-        ) : null}
-
-        {hotelOverdueCount !== null ? (
-          <Card title="Hotel-wide overdue" description="Overdue tasks across all staff" bodyClassName="p-5">
-            <StatCard label="Overdue across all staff" value={hotelOverdueCount} tone="red" icon={<CheckSquareIcon />} />
+        {stays && stays.due.length > 0 ? (
+          <Card title="Checkouts due today" description="Guests due to leave" bodyClassName="p-5">
+            <ul className="space-y-2">
+              {stays.due.map((s) => (
+                <li key={s.id} className="flex items-center justify-between rounded-xl border border-mist px-3 py-2.5 text-sm">
+                  <span className="font-semibold text-ink">{s.guestName}</span>
+                  <span className="text-slate-500">Room {s.roomNumber} · out {formatDate(s.checkOutAt)}</span>
+                </li>
+              ))}
+            </ul>
           </Card>
         ) : null}
       </div>

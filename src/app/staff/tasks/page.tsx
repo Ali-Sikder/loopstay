@@ -46,7 +46,7 @@ export default async function MyTasksPage() {
       <div className="space-y-8">
         {canViewRequests(session.role) ? (
           <section>
-            <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-sky-600">Requests ({requests.length})</h2>
+            <h2 className="mb-3 text-xs font-bold uppercase tracking-[0.12em] text-sky-700">Requests ({requests.length})</h2>
             {requests.length === 0 ? (
               <EmptyState icon={<CheckSquareIcon />} title="No requests assigned to you." />
             ) : (
@@ -57,7 +57,7 @@ export default async function MyTasksPage() {
                   const dueSoon = isDueSoon(r.dueAt, open);
                   return (
                     <li key={r.id}>
-                      <Link href={`/staff/requests/${r.id}`} className="flex items-center justify-between rounded-xl border border-slate-200 bg-white p-4 transition hover:border-slate-300 hover:shadow-sm">
+                      <Link href={`/staff/requests/${r.id}`} className="flex items-center justify-between rounded-2xl border border-mist bg-white p-4 shadow-card transition hover:-translate-y-0.5 hover:border-forest-300 hover:shadow-lift">
                         <div>
                           <div className="flex items-center gap-2">
                             <Badge tone={PRIORITY_BADGE[r.priority]}>{PRIORITY_LABEL[r.priority]}</Badge>
@@ -81,7 +81,7 @@ export default async function MyTasksPage() {
 
         {canViewFeedback(session.role) ? (
           <section>
-            <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-rose-600">Feedback ({feedback.length})</h2>
+            <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-terracotta-600">Feedback ({feedback.length})</h2>
             {feedback.length === 0 ? (
               <EmptyState icon={<CheckSquareIcon />} title="No feedback assigned to you." />
             ) : (
@@ -92,7 +92,7 @@ export default async function MyTasksPage() {
                   const dueSoon = isDueSoon(f.dueAt, open);
                   return (
                     <li key={f.id}>
-                      <Link href={`/staff/feedback/${f.id}`} className="flex items-center justify-between rounded-xl border border-slate-200 bg-white p-4 transition hover:border-slate-300 hover:shadow-sm">
+                      <Link href={`/staff/feedback/${f.id}`} className="flex items-center justify-between rounded-2xl border border-mist bg-white p-4 shadow-card transition hover:-translate-y-0.5 hover:border-forest-300 hover:shadow-lift">
                         <div>
                           <div className="flex items-center gap-2">
                             <span className="text-amber-500">{ratingStars(f.rating)}</span>

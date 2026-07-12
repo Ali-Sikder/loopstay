@@ -7,6 +7,7 @@ import Card from "@/components/ui/Card";
 import FormField, { inputClass } from "@/components/ui/FormField";
 import Button from "@/components/ui/Button";
 import Alert from "@/components/ui/Alert";
+import Toast from "@/components/ui/Toast";
 
 export default function StaffFeedbackPanel({ feedbackId, status }: { feedbackId: string; status: string }) {
   const router = useRouter();
@@ -15,8 +16,9 @@ export default function StaffFeedbackPanel({ feedbackId, status }: { feedbackId:
   const [newStatus, setNewStatus] = useState(status);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
 
-  async function post(url: string, body: unknown, key: string) {
+  async function post(url: string, body: unknown, key: string, successMessage: string) {
     setBusy(key);
     setError(null);
     try {
@@ -26,14 +28,15 @@ export default function StaffFeedbackPanel({ feedbackId, status }: { feedbackId:
         body: JSON.stringify(body),
       });
       if (res.ok) {
+        setToast(successMessage);
         router.refresh();
         return true;
       }
       const data = await res.json().catch(() => ({}));
-      setError(data.error || "Action failed.");
+      setError(data.error || "Action failed. Please try again.");
       return false;
     } catch {
-      setError("Something went wrong. Please try again.");
+      setError("Something went wrong. Please check your connection and try again.");
       return false;
     } finally {
       setBusy(null);
@@ -57,9 +60,9 @@ export default function StaffFeedbackPanel({ feedbackId, status }: { feedbackId:
           <Button
             onClick={async () => {
               if (!reply.trim()) return;
-              if (await post(`/api/staff/feedback/${feedbackId}/reply`, { message: reply }, "reply")) setReply("");
+              if (await post(`/api/staff/feedback/${feedbackId}/reply`, { message: reply }, "reply", "Reply sent to guest")) setReply("");
             }}
-            disabled={busy === "reply"}
+            loading={busy === "reply"}
             className="mt-2"
           >
             {busy === "reply" ? "Sending…" : "Send reply"}
@@ -79,9 +82,9 @@ export default function StaffFeedbackPanel({ feedbackId, status }: { feedbackId:
             variant="secondary"
             onClick={async () => {
               if (!note.trim()) return;
-              if (await post(`/api/staff/feedback/${feedbackId}/note`, { message: note }, "note")) setNote("");
+              if (await post(`/api/staff/feedback/${feedbackId}/note`, { message: note }, "note", "Internal note added")) setNote("");
             }}
-            disabled={busy === "note"}
+            loading={busy === "note"}
             className="mt-2"
           >
             {busy === "note" ? "Saving…" : "Add note"}
@@ -97,14 +100,15 @@ export default function StaffFeedbackPanel({ feedbackId, status }: { feedbackId:
               </select>
             </FormField>
             <Button
-              onClick={() => post(`/api/staff/feedback/${feedbackId}/status`, { status: newStatus }, "status")}
-              disabled={busy === "status"}
+              onClick={() => post(`/api/staff/feedback/${feedbackId}/status`, { status: newStatus }, "status", "Status updated")}
+              loading={busy === "status"}
             >
               {busy === "status" ? "Updating…" : "Update"}
             </Button>
           </div>
         </div>
       </div>
+      {toast ? <Toast message={toast} onDone={() => setToast(null)} /> : null}
     </Card>
   );
 }

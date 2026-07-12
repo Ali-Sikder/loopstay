@@ -16,7 +16,7 @@ function StayList({ rows, empty }: { rows: Row[]; empty: string }) {
     <ul className="space-y-2">
       {rows.map((r) => (
         <li key={r.id}>
-          <Link href={`/staff/stays/${r.id}`} className="flex items-center justify-between rounded-xl border border-slate-200 bg-white p-4 transition hover:border-slate-300 hover:shadow-sm">
+          <Link href={`/staff/stays/${r.id}`} className="flex items-center justify-between rounded-2xl border border-mist bg-white p-4 shadow-card transition hover:-translate-y-0.5 hover:border-forest-300 hover:shadow-lift">
             <div>
               <p className="font-medium">{r.guestName}
                 {r.returning ? <span className="ml-2 rounded-full bg-brand/10 px-2 py-0.5 text-xs font-medium text-brand">Returning</span> : null}</p>
@@ -49,9 +49,9 @@ export default async function StaysPage() {
     <div>
       <PageHeader title="Stays" description="Guest stays for your hotel." />
       <div className="space-y-8">
-        <section><h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-amber-600">Due checkouts ({due.length})</h2><StayList rows={due} empty="No checkouts due today." /></section>
-        <section><h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-emerald-600">In-house ({active.length})</h2><StayList rows={active} empty="No active stays." /></section>
-        <section><h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-500">Past stays ({past.length})</h2><StayList rows={past} empty="No past stays yet." /></section>
+        <section><h2 className="mb-3 text-xs font-bold uppercase tracking-[0.12em] text-amber-700">Due checkouts ({due.length})</h2><StayList rows={due} empty="No checkouts due today." /></section>
+        <section><h2 className="mb-3 text-xs font-bold uppercase tracking-[0.12em] text-emerald-600">In-house ({active.length})</h2><StayList rows={active} empty="No active stays." /></section>
+        <section><h2 className="mb-3 text-xs font-bold uppercase tracking-[0.12em] text-slate-500">Past stays ({past.length})</h2><StayList rows={past} empty="No past stays yet." /></section>
       </div>
     </div>
   );

@@ -2,14 +2,14 @@ import type { ReactNode } from "react";
 
 export function Table({ children }: { children: ReactNode }) {
   return (
-    <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+    <div className="overflow-x-auto rounded-2xl border border-mist bg-white shadow-card">
       <table className="w-full min-w-[480px] text-left text-sm">{children}</table>
     </div>
   );
 }
 
 export function Thead({ children }: { children: ReactNode }) {
-  return <thead className="bg-slate-50 text-xs font-medium uppercase tracking-wide text-slate-500">{children}</thead>;
+  return <thead className="bg-cream/70 text-xs font-semibold uppercase tracking-wide text-slate-500">{children}</thead>;
 }
 
 export function Tbody({ children }: { children: ReactNode }) {
@@ -17,7 +17,7 @@ export function Tbody({ children }: { children: ReactNode }) {
 }
 
 export function Tr({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <tr className={`hover:bg-slate-50 ${className}`}>{children}</tr>;
+  return <tr className={`transition hover:bg-cream/50 ${className}`}>{children}</tr>;
 }
 
 export function Th({ children, className = "" }: { children: ReactNode; className?: string }) {

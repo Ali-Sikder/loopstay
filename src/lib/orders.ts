@@ -11,7 +11,7 @@ export const ORDER_STATUS_LABEL: Record<OrderStatus, string> = {
   COMPLETED: "Completed", CANCELLED: "Cancelled",
 };
 export const ORDER_STATUS_BADGE: Record<OrderStatus, string> = {
-  NEW: "bg-amber-50 text-amber-700 border-amber-200",
+  NEW: "bg-terracotta-50 text-terracotta-700 border-terracotta-200",
   ACCEPTED: "bg-sky-50 text-sky-700 border-sky-200",
   PREPARING: "bg-sky-50 text-sky-700 border-sky-200",
   ON_THE_WAY: "bg-violet-50 text-violet-700 border-violet-200",

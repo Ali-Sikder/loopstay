@@ -35,7 +35,7 @@ type Row = {
 
 function RequestList({ rows, empty }: { rows: Row[]; empty: string }) {
   if (rows.length === 0) {
-    return <EmptyState icon={<InboxIcon />} title={empty} />;
+    return <EmptyState icon={<InboxIcon />} title={empty} description="New guest requests will land here the moment they're sent." />;
   }
   return (
     <ul className="space-y-2">
@@ -43,24 +43,27 @@ function RequestList({ rows, empty }: { rows: Row[]; empty: string }) {
         <li key={r.id}>
           <Link
             href={`/staff/requests/${r.id}`}
-            className="flex items-center justify-between rounded-xl border border-slate-200 bg-white p-4 transition hover:border-slate-300 hover:shadow-sm"
+            className="flex items-center gap-3 rounded-2xl border border-mist bg-white p-4 shadow-card transition hover:-translate-y-0.5 hover:border-forest-300 hover:shadow-lift"
           >
-            <div>
-              <div className="flex items-center gap-2">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-mint text-xs font-bold text-forest">
+              {r.roomNumber}
+            </span>
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-sm font-semibold text-ink">{TYPE_LABEL[r.type]}</span>
                 <Badge tone={PRIORITY_BADGE[r.priority]}>{PRIORITY_LABEL[r.priority]}</Badge>
-                <span className="font-medium">{TYPE_LABEL[r.type]}</span>
                 {r.overdue ? (
                   <Badge tone="red">Overdue</Badge>
                 ) : r.dueSoon ? (
                   <Badge tone="amber">Due soon</Badge>
                 ) : null}
               </div>
-              <p className="mt-1 text-sm text-slate-500">
-                Room {r.roomNumber} · {r.guestName} · {formatDateTime(r.updatedAt)}
-                {r.assignedToName ? ` · Assigned: ${r.assignedToName}` : ""}
+              <p className="mt-1 truncate text-sm text-slate-500">
+                {r.guestName} · {formatDateTime(r.updatedAt)}
+                {r.assignedToName ? ` · ${r.assignedToName}` : " · Unassigned"}
               </p>
             </div>
-            <Badge tone={STATUS_BADGE[r.status]}>{STATUS_LABEL[r.status]}</Badge>
+            <Badge tone={STATUS_BADGE[r.status]} className="shrink-0">{STATUS_LABEL[r.status]}</Badge>
           </Link>
         </li>
       ))}
@@ -74,7 +77,7 @@ export default async function StaffRequestsPage() {
   if (!canViewRequests(session.role)) {
     return (
       <div>
-        <PageHeader title="Requests" />
+        <PageHeader title="Requests" eyebrow="Guest experience" />
         <EmptyState title="No access" description={`Your role (${session.role}) does not have access to requests.`} />
       </div>
     );
@@ -112,18 +115,19 @@ export default async function StaffRequestsPage() {
   return (
     <div>
       <PageHeader
+        eyebrow="Guest experience"
         title="Requests"
-        description={`${session.name}${allowedTypes ? ` · ${allowedTypes.map((t) => TYPE_LABEL[t]).join(", ")}` : " · all departments"}`}
+        description={allowedTypes ? allowedTypes.map((t) => TYPE_LABEL[t]).join(", ") : "All departments"}
       />
 
       <div className="space-y-8">
         <section>
-          <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-amber-600">Open ({open.length})</h2>
-          <RequestList rows={open} empty="No open requests." />
+          <h2 className="mb-3 text-xs font-bold uppercase tracking-[0.12em] text-terracotta-600">Open ({open.length})</h2>
+          <RequestList rows={open} empty="No open requests — all caught up." />
         </section>
 
         <section>
-          <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-500">Resolved ({resolved.length})</h2>
+          <h2 className="mb-3 text-xs font-bold uppercase tracking-[0.12em] text-slate-500">Resolved ({resolved.length})</h2>
           <RequestList rows={resolved} empty="Nothing resolved yet." />
         </section>
       </div>
